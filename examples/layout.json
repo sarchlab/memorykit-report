@@ -1,0 +1,2069 @@
+{
+  "benchmarks": [
+    {
+      "id": "read",
+      "title": "Strided read",
+      "description": "Compare temporal (T) and non-temporal (NT) loads at byte and 128 B cache-line strides. Round time is fitted over 1, 8, 64 and 512 rounds at 1.68 GHz for MI300X and 595 ps per simulated cycle. T counters use the change from 1 to 8 rounds, normalized per wave per round. Effective bandwidth counts 256 B per wave per round.",
+      "groups": [
+        {
+          "title": "T \u00b7 byte stride",
+          "xLabel": "Stride (B)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TA busy",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TA address stall",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TA data stall",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TD busy",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TD cache stall",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 effective bandwidth",
+          "xLabel": "Stride (B)",
+          "yLabel": "lane B / cycle",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "NT \u00b7 byte stride",
+          "xLabel": "Stride (B)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 cache-line stride",
+          "xLabel": "Stride (128 B lines)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "NT \u00b7 cache-line stride",
+          "xLabel": "Stride (128 B lines)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "title": "Strided write",
+      "description": "Compare temporal (T) and non-temporal (NT) stores at byte and 128 B cache-line strides. Round time is fitted over 1, 8, 64 and 512 rounds at 1.68 GHz for MI300X and 595 ps per simulated cycle. T counters use the change from 1 to 8 rounds, normalized per wave per round. Effective bandwidth counts 256 B per wave per round.",
+      "groups": [
+        {
+          "title": "T \u00b7 byte stride",
+          "xLabel": "Stride (B)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TA busy",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TA address stall",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TA data stall",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TD busy",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 TD cache stall",
+          "xLabel": "Stride (B)",
+          "yLabel": "cycles / wave / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 effective bandwidth",
+          "xLabel": "Stride (B)",
+          "yLabel": "lane B / cycle",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "NT \u00b7 byte stride",
+          "xLabel": "Stride (B)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            0,
+            16,
+            32,
+            64,
+            128
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "T \u00b7 cache-line stride",
+          "xLabel": "Stride (128 B lines)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "NT \u00b7 cache-line stride",
+          "xLabel": "Stride (128 B lines)",
+          "yLabel": "Cycles / round",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wide-read",
+      "title": "Wide read",
+      "description": "Within one workgroup, each lane loads 1, 2, 3 or 4 consecutive dwords with one vector instruction, or 8 dwords with two x4 instructions, and waits once per round. Per-round time is fitted over 1, 8, 64 and 512 rounds. Effective bandwidth is payload bytes per 1.68 GHz reference cycle. Lower rows cover dwordx4 bursts and lane-order probes.",
+      "groups": [
+        {
+          "title": "wide read packed B_per_cycle_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read packed cycles_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "reference cycles / round",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read 32 B_per_cycle_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read 32 cycles_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "reference cycles / round",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read 128 B_per_cycle_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read 128 cycles_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "reference cycles / round",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read per_group",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read per_group",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read per_wave",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide read per_wave",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "Lane-order probe",
+          "xLabel": "Waves",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            8,
+            16
+          ],
+          "panels": [
+            "Sequential order",
+            "16-lane group permutation",
+            "64-lane group permutation"
+          ]
+        },
+        {
+          "title": "Contiguous dword stream",
+          "xLabel": "Waves",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            8,
+            16
+          ],
+          "panels": [
+            "Contiguous dwords"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wide-write",
+      "title": "Wide write",
+      "description": "Within one workgroup, each lane stores 1, 2, 3 or 4 consecutive dwords with one vector instruction, or 8 dwords with two x4 instructions, and waits once per round. Per-round time is fitted over 1, 8, 64 and 512 rounds. Effective bandwidth is payload bytes per 1.68 GHz reference cycle. Lower rows cover dwordx4 bursts and lane-order probes.",
+      "groups": [
+        {
+          "title": "wide write packed B_per_cycle_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write packed cycles_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "reference cycles / round",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write 32 B_per_cycle_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write 32 cycles_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "reference cycles / round",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write 128 B_per_cycle_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write 128 cycles_at_1680MHz",
+          "xLabel": "dwords / lane",
+          "yLabel": "reference cycles / round",
+          "xValues": [
+            1,
+            4.5,
+            8
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write per_group",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write per_group",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write per_wave",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "wide write per_wave",
+          "xLabel": "instructions / burst",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            16.5,
+            32
+          ],
+          "panels": [
+            "1 wave",
+            "2 waves",
+            "4 waves",
+            "8 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "Lane-order probe",
+          "xLabel": "Waves",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            8,
+            16
+          ],
+          "panels": [
+            "Sequential order",
+            "16-lane group permutation",
+            "64-lane group permutation"
+          ]
+        },
+        {
+          "title": "Contiguous dword stream",
+          "xLabel": "Waves",
+          "yLabel": "B / reference cycle",
+          "xValues": [
+            1,
+            8,
+            16
+          ],
+          "panels": [
+            "Contiguous dwords"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grouped",
+      "title": "Grouped memory access",
+      "description": "Grouped vector-memory loads and stores. The plots show time per group versus instructions per group, for intra-group strides of 0 to 128 B and inter-group strides of 0 or 8,192 B.",
+      "groups": [
+        {
+          "title": "Load \u00b7 inter-group stride 0 B",
+          "xLabel": "Instructions / group",
+          "yLabel": "ns / group",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "Intra-group 0 B",
+            "Intra-group 4 B",
+            "Intra-group 8 B",
+            "Intra-group 16 B",
+            "Intra-group 128 B"
+          ]
+        },
+        {
+          "title": "Load \u00b7 inter-group stride 8,192 B",
+          "xLabel": "Instructions / group",
+          "yLabel": "ns / group",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "Intra-group 0 B",
+            "Intra-group 4 B",
+            "Intra-group 8 B",
+            "Intra-group 16 B",
+            "Intra-group 128 B"
+          ]
+        },
+        {
+          "title": "Store \u00b7 inter-group stride 0 B",
+          "xLabel": "Instructions / group",
+          "yLabel": "ns / group",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "Intra-group 0 B",
+            "Intra-group 4 B",
+            "Intra-group 8 B",
+            "Intra-group 16 B",
+            "Intra-group 128 B"
+          ]
+        },
+        {
+          "title": "Store \u00b7 inter-group stride 8,192 B",
+          "xLabel": "Instructions / group",
+          "yLabel": "ns / group",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "Intra-group 0 B",
+            "Intra-group 4 B",
+            "Intra-group 8 B",
+            "Intra-group 16 B",
+            "Intra-group 128 B"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concurrency",
+      "title": "Global memory concurrency",
+      "description": "Kernel time versus payload size for read, write, control_read and control_write kernels on the fixed8, fixed64, fixed256 and cfd5 grids. The read row measures cold reads.",
+      "groups": [
+        {
+          "title": "read",
+          "xLabel": "Payload (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "fixed8",
+            "fixed64",
+            "fixed256",
+            "cfd5"
+          ]
+        },
+        {
+          "title": "write",
+          "xLabel": "Payload (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "fixed8",
+            "fixed64",
+            "fixed256",
+            "cfd5"
+          ]
+        },
+        {
+          "title": "control_read",
+          "xLabel": "Payload (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "fixed8",
+            "fixed64",
+            "fixed256",
+            "cfd5"
+          ]
+        },
+        {
+          "title": "control_write",
+          "xLabel": "Payload (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "fixed8",
+            "fixed64",
+            "fixed256",
+            "cfd5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h2d-overwrite",
+      "title": "H2D overwrite",
+      "description": "Kernel time for reading buffer A after a host-to-device copy overwrites A or a different buffer B, plotted against the size of A. Rows vary the grid (cfd5, fixed8) and the prior state of A (warmed by GPU writes, or after a 768 MiB sweep); panels show the first and second read.",
+      "groups": [
+        {
+          "title": "GPU-written A \u00b7 cfd5",
+          "xLabel": "A size (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            48,
+            80,
+            112
+          ],
+          "panels": [
+            "First read \u00b7 overwrite A",
+            "First read \u00b7 overwrite B",
+            "Second read \u00b7 overwrite A",
+            "Second read \u00b7 overwrite B"
+          ]
+        },
+        {
+          "title": "GPU-written A \u00b7 fixed8",
+          "xLabel": "A size (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            48,
+            80,
+            112
+          ],
+          "panels": [
+            "First read \u00b7 overwrite A",
+            "First read \u00b7 overwrite B",
+            "Second read \u00b7 overwrite A",
+            "Second read \u00b7 overwrite B"
+          ]
+        },
+        {
+          "title": "Swept A \u00b7 cfd5",
+          "xLabel": "A size (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            48,
+            80,
+            112
+          ],
+          "panels": [
+            "First read \u00b7 overwrite A",
+            "First read \u00b7 overwrite B",
+            "Second read \u00b7 overwrite A",
+            "Second read \u00b7 overwrite B"
+          ]
+        },
+        {
+          "title": "Swept A \u00b7 fixed8",
+          "xLabel": "A size (MiB)",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            48,
+            80,
+            112
+          ],
+          "panels": [
+            "First read \u00b7 overwrite A",
+            "First read \u00b7 overwrite B",
+            "Second read \u00b7 overwrite A",
+            "Second read \u00b7 overwrite B"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pointer-chasing-vector",
+      "title": "Vector pointer chase",
+      "description": "Dependent pointer-chasing loads over 64 B nodes after a primer warm-up pass. The plots show time per dependent read versus working-set size, with 1 or 64 active lanes.",
+      "groups": [
+        {
+          "title": "Dependent read latency",
+          "xLabel": "Working set",
+          "yLabel": "ns / dependent read",
+          "xValues": [
+            12,
+            16,
+            20,
+            24,
+            28
+          ],
+          "xFormat": "bytesLog2",
+          "panels": [
+            "1 active lane",
+            "64 active lanes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sequential-memory-scan",
+      "title": "Sequential memory scan",
+      "description": "One lane reads buffer A at a 128 B stride while buffer B stays fixed at 1 MiB. Only the final read of A is timed. Each panel is a different sequence of operations before that read, plotted as ns per load versus the size of A.",
+      "groups": [
+        {
+          "title": "Final read latency",
+          "xLabel": "A size",
+          "yLabel": "ns / load",
+          "xValues": [
+            12,
+            14,
+            16,
+            20
+          ],
+          "xFormat": "bytesLog2",
+          "panels": [
+            "H2D A \u2192 read A",
+            "Read A \u2192 read A",
+            "Read A \u2192 GPU write A \u2192 read A",
+            "Read A \u2192 GPU write B \u2192 read A",
+            "Read A \u2192 H2D A \u2192 read A",
+            "Read A \u2192 H2D B \u2192 read A"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "title": "CU loop",
+      "description": "Kernel time versus loop rounds at 1, 4 and 16 waves for each loop-body variant, including loop only, serial and independent index or address variants (k1 to k16), and compare-branch.",
+      "groups": [
+        {
+          "title": "loop_only",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "index_serial_k1",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "index_serial_k4",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "index_independent_k4",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "index_serial_k16",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "index_independent_k16",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "compare_branch",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "address_serial_k4",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "address_independent_k4",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "address_serial_k16",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        },
+        {
+          "title": "address_independent_k16",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "1 wave",
+            "4 waves",
+            "16 waves"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grid",
+      "title": "CU grid",
+      "description": "Kernel time versus workgroup count for an empty kernel and for the control_read and control_write kernels.",
+      "groups": [
+        {
+          "title": "Workgroup count",
+          "xLabel": "Workgroups",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "empty",
+            "control_read",
+            "control_write"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vmem",
+      "title": "CU VMEM",
+      "description": "Kernel time versus rounds for read, write, control_read and control_write vector-memory kernels in reuse and rotate modes, across the k1_g1 to k16_g64 configurations.",
+      "groups": [
+        {
+          "title": "read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "control_read \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 reuse",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k1_g1",
+            "k2_g1",
+            "k3_g1",
+            "k4_g1",
+            "k5_g1"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k6_g1",
+            "k7_g1",
+            "k8_g1",
+            "k9_g1",
+            "k10_g1"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k11_g1",
+            "k12_g1",
+            "k13_g1",
+            "k14_g1",
+            "k15_g1"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g1",
+            "k32_g1",
+            "k64_g1",
+            "k1_g8",
+            "k4_g8"
+          ]
+        },
+        {
+          "title": "control_write \u00b7 rotate",
+          "xLabel": "Rounds",
+          "yLabel": "Kernel time (\u00b5s)",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ],
+          "panels": [
+            "k16_g8",
+            "k1_g64",
+            "k4_g64",
+            "k16_g64"
+          ]
+        }
+      ]
+    }
+  ]
+}

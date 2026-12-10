@@ -1,0 +1,11 @@
+# Measured datasets belong outside the source repository.
+site/data/
+measurements/
+results/
+*.sqlite3
+*.db
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+package-lock.json
