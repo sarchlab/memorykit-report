@@ -29,6 +29,18 @@
       }
     }
   }
+  function appendLinks(parent, links) {
+    if (!links?.length) return;
+    const list = node('div', null, 'report-links');
+    for (const {label, href} of links) {
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin || !label) continue;
+      const link = node('a', label);
+      link.href = url.href;
+      list.append(link);
+    }
+    if (list.childElementCount) parent.append(list);
+  }
   function shape(r) {
     return JSON.stringify(r, (key,value) => key === 'points' ? null : value);
   }
@@ -53,6 +65,7 @@
       b.onclick=()=>{series[i].hidden=!series[i].hidden;hidden.set(m.id,series[i].hidden);b.setAttribute('aria-pressed',String(!series[i].hidden));update(lastReport,true)};
       options.append(b);
     }
+    appendLinks(header, r.links);
     header.append(nav);
     options.setAttribute('role', 'group');
     options.setAttribute('aria-label', 'Curve visibility');
@@ -64,7 +77,7 @@
       const errors=node('span',null,'benchmark-errors');link.append(node('strong',b.title),errors);nav.append(link);
       summaries.push({id:b.id,el:errors});
       const section=node('section',null,'report-section');section.id=b.id;
-      const heading=node('h2',b.title);section.append(heading,node('p',b.description));root.append(section);sections.push(section);observer.observe(heading);
+      const heading=node('h2',b.title);section.append(heading,node('p',b.description));appendLinks(section,b.links);root.append(section);sections.push(section);observer.observe(heading);
       for (const [index,g] of b.groups.entries()) {
         const grid=node('div',null,'plot-grid');section.append(node('h3',g.title),grid);
         for (const p of g.panels) {

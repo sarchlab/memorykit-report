@@ -61,6 +61,7 @@ Every report is self-contained. Benchmark names, descriptions and plot layouts a
 - Navigation summaries pool all points in all groups of that benchmark. Different metrics contribute separately. Hidden curves and zoom do not change error statistics.
 - Small nonzero reference counters can produce large percentages. Reference zeros are excluded.
 - Titles, descriptions, labels and summaries are inserted as text, not HTML.
+- The report and each benchmark may supply optional `links` as `[{"label": "Download samples", "href": "data/samples.csv"}]`. Links may navigate within the same site.
 - Optional provenance can be included in the report description. Real captures and simulation results should live outside Git.
 
 The default synthetic example is served from `examples/report.json`. Use `?report=data/report.json` to select another file. The source is fetched with `cache: "no-store"` every 30 seconds.
