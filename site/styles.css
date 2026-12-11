@@ -15,6 +15,8 @@ button[aria-pressed=false] {opacity:.6;text-decoration:line-through}
 .options {position:sticky;top:0;z-index:11;display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;background:var(--bg);border-bottom:1px solid var(--grid)}
 .options button {max-width:100%;overflow-wrap:anywhere}
 .report-section {scroll-margin-top:var(--series-bar-height,0px)}
+.report-links {display:flex;gap:6px 16px;flex-wrap:wrap;margin:10px 0}
+.report-links a {color:#087655;overflow-wrap:anywhere}
 .benchmark-nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:16px 0}
 .benchmark-button {display:block;min-width:0;border:1px solid var(--grid);border-radius:8px;padding:12px;background:white;color:inherit;text-decoration:none}
 .benchmark-button:hover {background:#f5f9f8}
