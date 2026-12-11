@@ -12,15 +12,17 @@ button {font:inherit;color:inherit;background:white;border:1px solid #899a93;bor
 button:disabled {opacity:.55;cursor:default}
 button:focus-visible,a:focus-visible {outline:2px solid #087655;outline-offset:2px}
 button[aria-pressed=false] {opacity:.6;text-decoration:line-through}
-.options {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.options {position:sticky;top:0;z-index:11;display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;background:var(--bg);border-bottom:1px solid var(--grid)}
+.options button {max-width:100%;overflow-wrap:anywhere}
+.report-section {scroll-margin-top:var(--series-bar-height,0px)}
 .benchmark-nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:16px 0}
 .benchmark-button {display:block;min-width:0;border:1px solid var(--grid);border-radius:8px;padding:12px;background:white;color:inherit;text-decoration:none}
 .benchmark-button:hover {background:#f5f9f8}
 .benchmark-button strong {display:block;margin-bottom:5px}
 .benchmark-errors {display:block;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .benchmark-errors span {display:block}
-.report-section > h2 {position:sticky;top:0;z-index:10;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;background:var(--bg);border-bottom:1px solid var(--grid)}
-.report-section h3 {position:sticky;top:var(--heading-height,52px);z-index:9;padding:7px 0;background:var(--bg);border-bottom:1px solid var(--grid)}
+.report-section > h2 {position:sticky;top:var(--series-bar-height,0px);z-index:10;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--grid)}
+.report-section h3 {position:sticky;top:calc(var(--series-bar-height,0px) + var(--heading-height,52px));z-index:9;padding:7px 0;background:var(--bg);border-bottom:1px solid var(--grid)}
 .plot-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(max(220px,calc((100% - 32px)/5 - 1px)),1fr));gap:8px;padding:2px 0 6px}
 .panel {min-width:0;border:1px solid var(--grid);border-radius:9px;padding:7px;background:white}
 canvas {width:100%;height:180px;display:block}

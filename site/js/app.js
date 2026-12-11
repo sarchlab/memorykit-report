@@ -40,8 +40,12 @@
     nav.setAttribute('aria-label',r.ui.navigation);
     const series = r.models.map(m => ({label:m.label,color:m.color,markers:true,width:1.8,hidden:hidden.get(m.id)||false}));
     const charts=[], sections=[], summaries=[];
+    const updateBarHeight = () => root.style.setProperty('--series-bar-height', options.offsetHeight+'px');
     const observer = new ResizeObserver(entries => {
-      for (const {target} of entries) target.parentElement.style.setProperty('--heading-height',target.getBoundingClientRect().height+'px');
+      for (const {target} of entries) {
+        if (target === options) updateBarHeight();
+        else target.parentElement.style.setProperty('--heading-height',target.getBoundingClientRect().height+'px');
+      }
     });
     root.append(header);
     for (const [i,m] of r.models.entries()) {
@@ -49,7 +53,12 @@
       b.onclick=()=>{series[i].hidden=!series[i].hidden;hidden.set(m.id,series[i].hidden);b.setAttribute('aria-pressed',String(!series[i].hidden));update(lastReport,true)};
       options.append(b);
     }
-    header.append(nav,options);
+    header.append(nav);
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', 'Curve visibility');
+    root.append(options);
+    updateBarHeight();
+    observer.observe(options);
     for (const b of r.benchmarks) {
       const link=node('a',null,'benchmark-button');link.href='#'+b.id;
       const errors=node('span',null,'benchmark-errors');link.append(node('strong',b.title),errors);nav.append(link);
@@ -69,10 +78,10 @@
     const footer=node('footer');footer.append(node('p',r.summaryDescription));root.append(footer);
     const controls=node('div',null,'scroll-controls'),top=node('button',r.ui.backToTop),next=node('button',r.ui.nextBenchmark);
     controls.setAttribute('role','navigation');controls.setAttribute('aria-label',r.ui.navigation);root.append(controls);controls.append(top,next);
-    const nextSection=()=>sections.find(s=>s.getBoundingClientRect().top>2);
+    const nextSection=()=>sections.find(s=>s.getBoundingClientRect().top>options.getBoundingClientRect().bottom+2);
     const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
     top.onclick=()=>scrollTo({top:0,behavior:behavior()});
-    next.onclick=()=>{const n=nextSection();if(n)scrollTo({top:Math.round(scrollY+n.getBoundingClientRect().top),behavior:behavior()})};
+    next.onclick=()=>{const n=nextSection();if(n)n.scrollIntoView({block:'start',behavior:behavior()})};
     return {charts,series,summaries,observer,navigation:()=>{
       top.disabled=scrollY<2;
       const n=nextSection();next.disabled=!n;next.title=n?n.querySelector('h2').textContent:r.ui.lastBenchmark;

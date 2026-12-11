@@ -17,6 +17,19 @@ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
 await p.locator('.options button').nth(2).click();assert.equal(await p.locator('.options button').nth(2).getAttribute('aria-pressed'),'false');
 await p.locator('.benchmark-button').nth(1).click();await p.waitForTimeout(80);
 assert.equal(await p.evaluate(()=>location.hash),'#store');
+await p.evaluate(()=>window.scrollBy(0,180));
+const sticky = await p.evaluate(()=>{
+  const rect = selector => document.querySelector(selector).getBoundingClientRect();
+  return {barTop:rect('.options').top,barBottom:rect('.options').bottom,
+          titleTop:rect('#store h2').top,titleBottom:rect('#store h2').bottom,
+          subtitleTop:rect('#store h3').top};
+});
+assert(Math.abs(sticky.barTop)<1);
+assert(sticky.titleTop>=sticky.barBottom-1);
+assert(sticky.subtitleTop>=sticky.titleBottom-1);
+const toggle=p.locator('.options button').nth(2);
+await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'false');
 await p.locator('#store .expand-chart').first().click();assert.equal(await p.locator('dialog[open]').count(),1);assert(!(await p.locator('dialog[open] .expanded-legend').innerText()).includes('Candidate'));
 await p.locator('dialog[open] header button').click();
 assert.deepEqual(errors,[]);console.log(width,'12 benchmarks, 496 plots, known synthetic errors, navigation and toggles OK');
