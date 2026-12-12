@@ -30,7 +30,36 @@
     }
   }
   function shape(r) {
-    return JSON.stringify(r, (key,value) => key === 'points' ? null : value);
+    // Only rendered metadata determines whether the layout needs rebuilding.
+    const {title,description,links,models,benchmarks,summaryDescription,ui}=r;
+    return JSON.stringify({title,description,links,models,benchmarks,summaryDescription,ui},
+      (key,value) => key === 'points' ? null : value);
+  }
+  function rememberScroll() {
+    if (!view || scrollY === 0) return;
+    const probe = innerHeight / 4;
+    const section = view.sections.find(s => s.element.getBoundingClientRect().bottom > probe);
+    if (!section) return {y:scrollY};
+
+    const panel = [...section.panels].find(([, card]) => {
+      const {top,bottom} = card.getBoundingClientRect();
+      return top <= probe && bottom > probe;
+    });
+    return {
+      y:scrollY,
+      id:section.element.id,
+      sectionTop:section.element.getBoundingClientRect().top,
+      panel:panel?.[0],
+      panelTop:panel?.[1].getBoundingClientRect().top,
+    };
+  }
+  function restoreScroll(position) {
+    const section = view.sections.find(s => s.element.id === position.id);
+    const panel = section?.panels.get(position.panel);
+    const element = panel || section?.element;
+    const top = panel ? position.panelTop : position.sectionTop;
+    const y = element ? scrollY + element.getBoundingClientRect().top - top : position.y;
+    if (Math.abs(scrollY - y) >= 1) scrollTo({top:y,behavior:'instant'});
   }
   function makeView(r) {
     if (view) { view.observer.disconnect(); view.charts.forEach(c => c.plot.dispose?.()); }
@@ -64,12 +93,15 @@
       const errors=node('span',null,'benchmark-errors');link.append(node('strong',b.title),errors);nav.append(link);
       summaries.push({id:b.id,el:errors});
       const section=node('section',null,'report-section');section.id=b.id;
-      const heading=node('h2',b.title);section.append(heading,node('p',b.description));root.append(section);sections.push(section);observer.observe(heading);
+      const heading=node('h2',b.title);section.append(heading,node('p',b.description));root.append(section);observer.observe(heading);
+      const panels=new Map();
+      sections.push({element:section,panels});
       for (const [index,g] of b.groups.entries()) {
         const grid=node('div',null,'plot-grid');section.append(node('h3',g.title),grid);
         for (const p of g.panels) {
           const card=node('div',null,'panel'),canvas=node('canvas');
           canvas.setAttribute('aria-label',p.title);card.append(node('h4',p.title),canvas,node('small'));grid.append(card);
+          panels.set(JSON.stringify([g.title,p.title]),card);
         }
         const plot=StrideCharts.mount(grid,{series,xLabel:g.xLabel,yLabel:g.yLabel,xMin:g.xMin,xMax:g.xMax,formatX:g.xFormat==='bytesLog2'?formatBytes:undefined,darkAuto:false,ui:r.ui});
         charts.push({id:b.id,index,plot});
@@ -78,11 +110,11 @@
     const footer=node('footer');footer.append(node('p',r.summaryDescription));root.append(footer);
     const controls=node('div',null,'scroll-controls'),top=node('button',r.ui.backToTop),next=node('button',r.ui.nextBenchmark);
     controls.setAttribute('role','navigation');controls.setAttribute('aria-label',r.ui.navigation);root.append(controls);controls.append(top,next);
-    const nextSection=()=>sections.find(s=>s.getBoundingClientRect().top>options.getBoundingClientRect().bottom+2);
+    const nextSection=()=>sections.find(({element})=>element.getBoundingClientRect().top>options.getBoundingClientRect().bottom+2)?.element;
     const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
     top.onclick=()=>scrollTo({top:0,behavior:behavior()});
     next.onclick=()=>{const n=nextSection();if(n)n.scrollIntoView({block:'start',behavior:behavior()})};
-    return {charts,series,summaries,observer,navigation:()=>{
+    return {charts,series,summaries,sections,observer,navigation:()=>{
       top.disabled=scrollY<2;
       const n=nextSection();next.disabled=!n;next.title=n?n.querySelector('h2').textContent:r.ui.lastBenchmark;
     }};
@@ -108,10 +140,14 @@
       if(!response.ok)throw Error('HTTP '+response.status);
       const raw=await response.text();if(raw===previous)return;
       const r=JSON.parse(raw);validate(r);
+      const initial=!view;
+      const position=rememberScroll();
       const next=shape(r);
       if(next!==structure){view=makeView(r);structure=next;}
       lastReport=r;document.title=r.title;update(r,!previous);status.hidden=true;previous=raw;
-      if(location.hash&&!window.__initialReportAnchor){document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();window.__initialReportAnchor=true;}
+      if(position)restoreScroll(position);
+      if(initial&&location.hash)document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+      view.navigation();
     } catch(e) {
       status.hidden=false;status.textContent='Unable to load report. Provide a report JSON file with ?report=path/to/report.json. '+e.message;
     } finally {setTimeout(refresh,30000)}

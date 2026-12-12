@@ -35,6 +35,44 @@ await p.locator('dialog[open] header button').click();
 assert.deepEqual(errors,[]);console.log(width,'12 benchmarks, 496 plots, known synthetic errors, navigation and toggles OK');
 await p.close()
 }
+for(const width of [390,1440]){
+const p=await browser.newPage({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'});
+const r=structuredClone(fixture);
+r.benchmarks=r.benchmarks.slice(0,3);
+for(const b of r.benchmarks)b.groups=b.groups.slice(0,3);
+const earlier=r.benchmarks[0], target=r.benchmarks[1];
+const panel=p.locator('[id="'+target.id+'"] .panel').nth(3);
+await p.addInitScript(()=>{
+  const schedule=window.setTimeout;
+  window.setTimeout=(fn,delay,...args)=>{
+    if(delay===30000){window.refreshReport=fn;return;}
+    return schedule(fn,delay,...args);
+  };
+});
+await p.route('**/scroll-fixture.json',route=>route.fulfill({json:r}));
+await p.goto('http://127.0.0.1:8000/?report=scroll-fixture.json#'+earlier.id);
+await panel.waitFor();
+const before=await panel.evaluate(card=>{
+  window.originalCard=card;
+  window.scrollTo({top:window.scrollY+card.getBoundingClientRect().top-150,behavior:'instant'});
+  return card.getBoundingClientRect().top;
+});
+r.progress={completed:42};
+target.groups[1].panels[0].points[0][2]=141;
+await p.evaluate(()=>window.refreshReport());
+assert.equal(await panel.evaluate(card=>card===window.originalCard),true,'Progress updates must not rebuild the chart');
+assert(Math.abs(before-(await panel.boundingBox()).y)<2,'A data refresh must keep the visible chart in place');
+const updated='Updated report layout';
+r.title=updated;
+earlier.groups.push({...earlier.groups[0],title:'Additional earlier charts'});
+await p.evaluate(()=>window.refreshReport());
+await p.waitForFunction(title=>document.title===title,updated);
+assert(Math.abs(before-(await panel.boundingBox()).y)<2,'A layout refresh must keep the visible chart in place');
+assert.equal(await p.evaluate(()=>window.originalCard.isConnected),false);
+assert.equal(await p.evaluate(()=>location.hash),'#'+earlier.id);
+await p.close();
+console.log(width,'report refresh preserves the visible chart after earlier charts are inserted');
+}
 const p=await browser.newPage();
 await p.goto('http://127.0.0.1:8000/?report=missing.json',{waitUntil:'networkidle'});
 assert.equal(await p.locator('.report-section').count(),0);assert((await p.locator('#load-status').innerText()).includes('HTTP 404'));console.log('Missing report has no benchmark catalog');
