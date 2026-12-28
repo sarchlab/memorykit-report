@@ -65,3 +65,22 @@ node tests/catalog.cjs
 ```
 
 The archive check uses in-memory fixtures and covers search, group selection, paired coverage, error formulas, downloads and navigation. The standalone check verifies mobile and desktop layout, known synthetic errors, global toggles, fullscreen plots, loading a new benchmark from JSON, and the missing-file state.
+
+## Add the Dec 28 MI300X store study locally
+
+With the Dec 13 catalog and its reports already in `site/data/`, point the importer at the audited capture folder. Its inputs are `formal/hardware.csv`, `series.csv` and the two diagnostic images `figures/compare.png` and `figures/all49.png`. The importer verifies these files against pinned SHA-256 digests.
+
+```bash
+python3 scripts/import_store_ack.py "$CAPTURE_DIR" --hardware-only
+python3 -B tests/test_store_ack.py
+node tests/store-ack.cjs
+```
+
+The preview shows 98 hardware configurations and zero simulator pairs. For an audited #540 run, supply its full commit ID and the corresponding `formal/sim.csv` in the same capture folder. Check the run provenance before importing. The importer checks all configuration identities, source and instrumented image hashes, hardware medians and positive durations. The simulator revision comes from the supplied commit ID.
+
+```bash
+python3 scripts/import_store_ack.py "$CAPTURE_DIR" --sim-revision "$SIMULATOR_SHA"
+node tests/store-ack.cjs
+```
+
+The outputs are six `site/data/store-ack-*` files and an updated `site/data/catalog.json`. Keep the outputs outside Git. Preserve all older report files. Open `/?report=data/store-ack-latency.json` to see the kernel spans in milliseconds. The downloadable table uses nanoseconds. The linked ATT supplement at `/?report=data/store-ack-att.json` uses an earlier experiment and compares wait cycles against two experimental interconnect models. It contributes no error statistics to the archive. These results are separate from the v5.8.2 calibration.
