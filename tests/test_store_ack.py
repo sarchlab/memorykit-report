@@ -51,6 +51,16 @@ class StoreAckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             store.pair(self.hw,self.sim)
 
+    def test_all_positions_and_equal_engine_weights(self):
+        samples = {(o,r,s,b):o+r+10*s+b for o in store.OFFSETS for r in range(1,5)
+                   for s in range(4) for b in range(1,65)}
+        result = store.flip_report(samples,{})
+        group = result['benchmarks'][0]['groups'][0]
+        self.assertFalse(group['showErrors'])
+        for offset,panel in zip(store.OFFSETS,group['panels']):
+            self.assertEqual(panel['points'], [[b, offset+b+7.5, offset+b+27.5]
+                                              for b in range(1,65)])
+
     def test_preserve_original_sections_and_fail_on_conflicting_l2(self):
         old = dict(title='Memory hierarchy',source='data/report.json',ids=['a'])
         config = dict(snapshot='Dec 13, 2026',sections=[old])
@@ -58,7 +68,7 @@ class StoreAckTests(unittest.TestCase):
         store.extend(config)
         self.assertEqual(len(config['sections']),2)
         self.assertEqual(config['sections'][0],old)
-        self.assertEqual(len(config['supplements']),1)
+        self.assertEqual(len(config['supplements']),3)
         config['sections'][1]['source']='data/other.json'
         with self.assertRaises(ValueError):
             store.extend(config)
