@@ -32,6 +32,14 @@ The `site/data/` directory is ignored by Git. Keep captures and large measured o
 
 See [the data format](docs/data-format.md). Model columns follow the model order in the JSON. Missing values use `null`, and relative errors exclude zero-valued hardware points.
 
+## Browse a collection of reports
+
+An optional `site/data/catalog.json` names the hardware sections, files and benchmark IDs in an archived snapshot. Start with [the MI300X template](examples/mi300x-catalog.json) and adapt it to your files. The template contains no measured data. Copy it to the ignored data directory only after providing every referenced report, supplement and download.
+
+The archive homepage indexes every listed benchmark and shows each simulator build's mean error, maximum error and paired-point coverage. Use the filter or choose a hardware section to start exploring. Select a benchmark and chart group, or choose **All groups**. The disclosure above the curves contains the original method, provenance and download links. Existing links such as `/?report=data/launch.json#empty-kernel-relaunch` open the corresponding chart view.
+
+Archived snapshots stay fixed while browsing. Open `/?report=examples/report.json` to use the synthetic demo even with an archive installed. A missing catalog (HTTP 404) leaves the standalone viewer active. Invalid catalogs and missing archived reports produce an error.
+
 ## Website features
 
 - Phone plots stack vertically. Desktop plots wrap into rows.
@@ -53,6 +61,29 @@ With the server running on port 8000, run:
 npm install --no-save playwright
 npx playwright install chromium
 node tests/browser.cjs
+node tests/catalog.cjs
 ```
 
-The smoke check verifies mobile and desktop layout, known synthetic errors, global toggles, fullscreen plots, loading a new benchmark from JSON, and the missing-file state.
+The archive check uses in-memory fixtures and covers search, group selection, paired coverage, error formulas, downloads and navigation. The standalone check verifies mobile and desktop layout, known synthetic errors, global toggles, fullscreen plots, loading a new benchmark from JSON, and the missing-file state.
+
+## Add the Dec 28 MI300X store study locally
+
+With the Dec 13 catalog and its reports already in `site/data/`, point the importer at the audited capture folder. Its inputs are `formal/hardware.csv`, `series.csv` and the control captures under `phase/ctrl/`. Include `control.csv`, `offset-flip.csv` and the four images under `figures/` named in the importer. The importer verifies these files against pinned SHA-256 digests.
+
+```bash
+python3 scripts/import_store_ack.py "$CAPTURE_DIR" --hardware-only
+python3 -B tests/test_store_ack.py
+node tests/store-ack.cjs
+```
+
+The preview shows 98 hardware configurations and zero simulator pairs. For an audited #540 run, supply its full commit ID and the corresponding `formal/sim.csv` in the same capture folder. Check the run provenance before importing. The importer checks all configuration identities, source and instrumented image hashes, hardware medians and positive durations. The simulator revision comes from the supplied commit ID.
+
+```bash
+python3 scripts/import_store_ack.py "$CAPTURE_DIR" --sim-revision "$SIMULATOR_SHA"
+node tests/store-ack.cjs
+```
+
+The outputs are twelve `site/data/store-ack-*` files and an updated `site/data/catalog.json`. Keep the outputs outside Git. Preserve all older report files. Open `/?report=data/store-ack-latency.json` to see the kernel spans in milliseconds. The downloadable table uses nanoseconds. The linked ATT supplement at `/?report=data/store-ack-att.json` uses an earlier experiment and compares wait cycles against two experimental interconnect models. It contributes no error statistics to the archive. These results are separate from the v5.8.2 calibration.
+
+
+The hardware control at `/?report=data/store-ack-se-flip.json` compares SE 0 + 1 and SE 2 + 3 over all 64 batches at both offsets. It uses four processes, each reusing one allocation across ten launches. Each point averages the waits over sweeps 2–64, then launches on the same SE, and gives each SE equal weight. The adjacent `/?report=data/store-ack-se.json` view isolates the two boundary batches at 2 KiB. Both controls are excluded from scoring. The observed reversal supports an address-dependent effect. These traces alone cannot identify a physical L2 partition.

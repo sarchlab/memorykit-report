@@ -64,3 +64,17 @@ Every report is self-contained. Benchmark names, descriptions and plot layouts a
 - Optional provenance can be included in the report description. Real captures and simulation results should live outside Git.
 
 The default synthetic example is served from `examples/report.json`. Use `?report=data/report.json` to select another file. The source is fetched with `cache: "no-store"` every 30 seconds.
+
+## Optional fields
+
+- Set `synthetic: true` on generated reports. The viewer identifies the bundled synthetic example by its path as well. Catalogs reject reports marked synthetic.
+- Set report-level or benchmark-level `links` to an array of objects with `label` and `href`. Only same-origin destinations appear. A benchmark's optional `modelLabels` maps model IDs to local display names.
+- A group may set `xFormat: "countLog2"` for log2 counts, `xValues` for explicit tick positions, or `zeroLine: true` for a dashed reference line.
+- Set `errorMetric: "symmetric-time"` on a group to compute panel errors as `abs(simulated - reference) / min(simulated, reference)` over positive pairs. Navigation and catalog summaries continue to use the reference denominator. Coverage divides the number of pairs by the number of finite, nonzero reference values. Setting `showErrors: false` excludes a group from these summaries and hides its panel statistics.
+- Charts in a row share the X window. Each panel scales Y independently. A zoom applies the same fraction of each panel's Y range.
+
+## Archive catalog
+
+See [the MI300X metadata template](../examples/mi300x-catalog.json). The catalog contains a `title`, `description`, `snapshot` label and ordered `sections`. Each section supplies a title, description, optional links, a same-site `source` file in `data/`, and ordered benchmark `ids` from that file. Keep benchmark IDs unique across the main sections for unqualified fragment links. Empty sections are omitted.
+
+Optional `supplements` provide additional views of the same benchmarks. Each entry names a `source` and an existing section `title`. Supplementary entries are accessible by report URL and excluded from the main index. The source reports retain their own measurement and build metadata.

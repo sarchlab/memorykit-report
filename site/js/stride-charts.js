@@ -60,6 +60,13 @@
       state.selected=null;
       cards.forEach(card=>card.querySelector('.stride-tip').hidden=true);
     }
+    // Keep the row's X window linked. Y zoom is a fraction of each panel's range.
+    function panelDomain(idx) {
+      const [x0,x1,lo,hi]=state.zoom||state.full;
+      const [bottom,top]=state.ranges[idx];
+      if(!state.zoom)return [x0,x1,bottom,top];
+      return [x0,x1,bottom+lo*(top-bottom),bottom+hi*(top-bottom)];
+    }
     function zoom(domain) {
       const f=state.full;
       if(!f)return;
@@ -81,8 +88,8 @@
       if (observer && !config.inDialog && !painters.get(canvas)?.active) return;
       const rect=canvas.getBoundingClientRect();
       if(!rect.width||!state.data[idx])return;
-      const d=state.zoom||state.full,ratio=Math.min(window.devicePixelRatio||1,viewportOnly?2:Infinity);
-      const w=rect.width,h=rect.height,l=42,t=12,r=12,b=38,pw=w-l-r,ph=h-t-b;
+      const d=panelDomain(idx),ratio=Math.min(window.devicePixelRatio||1,viewportOnly?2:Infinity);
+      const w=rect.width,h=rect.height,l=56,t=12,r=12,b=38,pw=w-l-r,ph=h-t-b;
       const width=Math.round(w*ratio),height=Math.round(h*ratio);
       if(canvas.width!==width)canvas.width=width;
       if(canvas.height!==height)canvas.height=height;
@@ -90,16 +97,40 @@
       ctx.setTransform(ratio,0,0,ratio,0,0);
       ctx.clearRect(0,0,w,h);
       const x=v=>l+pw*(v-d[0])/(d[1]-d[0]),y=v=>t+ph*(1-(v-d[2])/(d[3]-d[2]));
-      canvas.coordinates=(px,py)=>[d[0]+clamp((px-l)/pw,0,1)*(d[1]-d[0]),d[3]-clamp((py-t)/ph,0,1)*(d[3]-d[2])];
+      const [, , y0, y1]=state.zoom||state.full;
+      canvas.coordinates=(px,py)=>[d[0]+clamp((px-l)/pw,0,1)*(d[1]-d[0]),y1-clamp((py-t)/ph,0,1)*(y1-y0)];
       const dark=matchMedia('(prefers-color-scheme:dark)').matches&&config.darkAuto;
       ctx.font='11px system-ui';ctx.fillStyle=dark?'#cdd8d3':'#50605c';ctx.strokeStyle=dark?'#43564c':'#dee5e1';ctx.textAlign='right';
       for(const v of ticks(d[2],d[3],4)){
-        ctx.beginPath();ctx.moveTo(l,y(v));ctx.lineTo(w-r,y(v));ctx.stroke();ctx.fillText(Math.abs(v)>=1000?fmt(v/1000)+'k':fmt(v),l-5,y(v)+3);
+        ctx.beginPath();ctx.moveTo(l,y(v));ctx.lineTo(w-r,y(v));ctx.stroke();
+        const scale=Math.abs(v)>=1e6?1e6:Math.abs(v)>=1e3?1e3:1;
+        const precision=clamp(Math.ceil(-Math.log10(step(d[3]-d[2],4)/scale))+1,2,8);
+        const text=Number((v/scale).toFixed(precision))+(scale===1e6?'M':scale===1e3?'k':'');
+        ctx.fillText(text,l-5,y(v)+3,l-22);
+      }
+      if(config.zeroLine&&d[2]<=0&&d[3]>=0){
+        ctx.save();ctx.strokeStyle=dark?'#a5b7ac':'#82918a';ctx.setLineDash([4,3]);
+        ctx.beginPath();ctx.moveTo(l,y(0));ctx.lineTo(w-r,y(0));ctx.stroke();ctx.restore();
       }
       ctx.textAlign='center';
-      for(const v of ticks(d[0],d[1],4))ctx.fillText(formatX(v),x(v),h-b+14);
-      ctx.fillText(config.xLabel,l+pw/2,h-4);
-      ctx.save();ctx.translate(10,t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(config.yLabel||'ns / round',0,0);ctx.restore();
+      const xTicks=config.xValues?.filter(v=>v>=d[0]&&v<=d[1]) || ticks(d[0],d[1],4);
+      const labels=xTicks.map(v=>String(formatX(v)));
+      const unit=labels[0]?.match(/ (KiB|MiB|GiB)$/)?.[0];
+      const common=unit&&labels.every(label=>label.endsWith(unit));
+      const tickLabels=labels.map(label=>common?label.slice(0,-unit.length):label);
+      // Keep the endpoints visible and omit overlapping labels, never samples.
+      let edge=-Infinity;
+      const last=tickLabels.length-1;
+      const leftOfLast=last<0?w:Math.min(x(xTicks[last])-ctx.measureText(tickLabels[last]).width/2,w-ctx.measureText(tickLabels[last]).width-1);
+      tickLabels.forEach((label,i)=>{
+        const half=ctx.measureText(label).width/2;
+        const center=Math.min(x(xTicks[i]),w-half-1);
+        if(center-half<edge || (i<last && center+half+6>leftOfLast))return;
+        ctx.fillText(label,center,h-b+14);
+        edge=center+half+6;
+      });
+      ctx.fillText(common?config.xLabel+' ('+unit.trim()+')':config.xLabel,l+pw/2,h-4,pw);
+      ctx.save();ctx.translate(10,t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(config.yLabel||'ns / round',0,0,ph+14);ctx.restore();
       ctx.save();ctx.beginPath();ctx.rect(l,t,pw,ph);ctx.clip();
       const rows=state.data[idx];
       (config.paintOrder||config.series.map((_,i)=>i)).forEach(j=>{
@@ -121,7 +152,7 @@
     function draw(){
       if(!state.full)return;
       const d=state.zoom||state.full;
-      tools.lastChild.textContent=config.xLabel+' '+formatX(d[0])+'–'+formatX(d[1])+' · '+(config.yLabel||'ns / round')+' '+boundsText(d[2],d[3]);
+      tools.lastChild.textContent=config.xLabel+' '+formatX(d[0])+'–'+formatX(d[1])+' · '+(config.yLabel||'ns / round')+(cards.length===1?' '+boundsText(...panelDomain(0).slice(2)):'');
       cards.forEach(render);
     }
     function point(card,idx,px,py){
@@ -130,7 +161,7 @@
       const row=state.data[idx].reduce((best,a)=>a[0]<d[0]||a[0]>d[1]||best&&Math.abs(best[0]-x)<=Math.abs(a[0]-x)?best:a,null);
       if(!row)return;
       clearTip();state.selected={idx,row};
-      const tip=card.querySelector('.stride-tip');tip.textContent=[config.xLabel+' '+formatX(row[0]),...config.series.flatMap((s,j)=>s.hidden?[]:[s.label+'  '+(config.formatValue?config.formatValue(row,j):fmt(row[j+1]))])].join('\n');
+      const tip=card.querySelector('.stride-tip');tip.textContent=[config.xLabel+' '+formatX(row[0]),...config.series.flatMap((s,j)=>s.hidden||!Number.isFinite(row[j+1])?[]:[s.label+'  '+(config.formatValue?config.formatValue(row,j):fmt(row[j+1]))])].join('\n');
       tip.hidden=false;tip.style.left=clamp(px+8,3,card.clientWidth-tip.offsetWidth-3)+'px';
       tip.style.top=clamp(canvas.offsetTop+py-tip.offsetHeight-8,0,card.clientHeight-tip.offsetHeight-2)+'px';draw();
     }
@@ -146,7 +177,7 @@
       dialog.querySelector('canvas').setAttribute('aria-label',title);
       const legend=dialog.querySelector('.expanded-legend');
       config.series.forEach((series,i)=>{
-        if(series.hidden)return;
+        if(series.hidden || !state.data[idx].some(row=>Number.isFinite(row[i+1])))return;
         const label=document.createElement('span');
         label.textContent=series.label;
         label.style.setProperty('--curve',series.color||palette[i]);
@@ -156,8 +187,8 @@
       dialog.showModal();
       const host=dialog.querySelector('.canvas-host');
       const chart=mount(host,{...config,inDialog:true});
-      expanded={idx,chart};
-      chart.set([state.data[idx]],false,state.zoom||state.full);
+      expanded={idx,chart,dialog};
+      chart.set([state.data[idx]],false,panelDomain(idx));
       const observer=new ResizeObserver(()=>chart.draw());
       observer.observe(host);
       dialog.querySelector('header button').onclick=()=>dialog.close();
@@ -198,33 +229,51 @@
     });
     return {set(data, reset=false, domain=null) {
       if(reset){state.zoom=null;clearTip();}
-      state.data=data;let ymin=0,ymax=0;
-      if (!config.inDialog) cards.forEach((card, i) => {
+      state.data=data;
+      if (!config.inDialog && config.showErrors !== false) cards.forEach((card, i) => {
         const rows = data[i] || [];
         let note = card.querySelector('small');
         if (!note) { note = document.createElement('small'); card.append(note); }
         note.style.whiteSpace = 'pre-line';
-        note.textContent = config.series.map((series, j) => {
+        note.textContent = config.series.flatMap((series, j) => {
           const count = rows.filter(row => Number.isFinite(row[j + 1])).length;
+          if (!count) return [];
           const label = series.label.split(' · ')[0] + ' ' + count + '/' + rows.length;
           if (j === 0) return label;
-          const errors = rows.filter(row => Number.isFinite(row[1]) && row[1] !== 0 &&
-            Number.isFinite(row[j + 1])).map(row =>
-              Math.abs(row[j + 1] - row[1]) / Math.abs(row[1]) * 100);
-          if (!errors.length) return label + ' · '+config.ui.meanRelativeError+' — · '+config.ui.maxError+' —';
+          const timing = config.errorMetric === 'symmetric-time';
+          const errors = rows.flatMap(row => {
+            const reference = row[1], simulated = row[j + 1];
+            if (!Number.isFinite(reference) || !Number.isFinite(simulated)) return [];
+            const denominator = timing ? Math.min(reference, simulated) : Math.abs(reference);
+            return denominator > 0 ? [Math.abs(simulated - reference) / denominator * 100] : [];
+          });
+          const meanLabel = timing ? (config.ui.meanSymmetricError || 'Mean symmetric error') : config.ui.meanRelativeError;
+          if (!errors.length) return label + ' · '+meanLabel+' — · '+config.ui.maxError+' —';
           const mean = errors.reduce((sum, value) => sum + value, 0) / errors.length;
           const max = Math.max(...errors);
-          return label + ' · '+config.ui.meanRelativeError+' ' + mean.toFixed(1) +
+          return label + ' · '+meanLabel+' ' + mean.toFixed(1) +
             '% · '+config.ui.maxError+' ' + max.toFixed(1) + '%';
         }).join('\n');
       });
-      for(const rows of data)for(const a of rows)for(let j=0;j<config.series.length;j++){const y=a[j+1];if(!config.series[j].hidden&&Number.isFinite(y)){ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);}}
-      if(config.bounds){ymin=Math.min(ymin,config.bounds[0]);ymax=Math.max(ymax,config.bounds[1]);}
-      const unit=step(Math.max(ymax-ymin,1),4);
-      state.full=domain||[config.xMin,config.xMax,Math.floor(ymin/unit)*unit,Math.max(unit,Math.ceil(ymax/unit)*unit)];
+      state.full=[domain?.[0]??config.xMin,domain?.[1]??config.xMax,0,1];
+      state.ranges=data.map(rows=>{
+        if(domain)return domain.slice(2);
+        let ymin=0,ymax=0;
+        for(const row of rows)config.series.forEach((series,j)=>{
+          const y=row[j+1];
+          if(series.hidden||!Number.isFinite(y))return;
+          ymin=Math.min(ymin,y);
+          ymax=Math.max(ymax,y);
+        });
+        if(config.bounds){ymin=Math.min(ymin,config.bounds[0]);ymax=Math.max(ymax,config.bounds[1]);}
+        if(ymin===ymax)return [0,1];
+        const unit=step(ymax-ymin,4);
+        return [Math.floor(ymin/unit)*unit,Math.ceil(ymax/unit)*unit];
+      });
       draw();
-      if(expanded)expanded.chart.set([data[expanded.idx]],reset,state.zoom||state.full);
+      if(expanded)expanded.chart.set([data[expanded.idx]],reset,panelDomain(expanded.idx));
     },draw,dispose() {
+      expanded?.dialog.close();
       for (const card of cards) {
         const canvas = card.querySelector('canvas');
         if (observer) observer.unobserve(canvas); painters.delete(canvas); release(canvas);
