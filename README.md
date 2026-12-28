@@ -32,6 +32,14 @@ The `site/data/` directory is ignored by Git. Keep captures and large measured o
 
 See [the data format](docs/data-format.md). Model columns follow the model order in the JSON. Missing values use `null`, and relative errors exclude zero-valued hardware points.
 
+## Browse a collection of reports
+
+An optional `site/data/catalog.json` names the hardware sections, files and benchmark IDs in an archived snapshot. Start with [the MI300X template](examples/mi300x-catalog.json) and adapt it to your files. The template contains no measured data. Copy it to the ignored data directory only after providing every referenced report, supplement and download.
+
+The archive homepage indexes every listed benchmark and shows each simulator build's mean error, maximum error and paired-point coverage. Use the filter or choose a hardware section to start exploring. Select a benchmark and chart group, or choose **All groups**. The disclosure above the curves contains the original method, provenance and download links. Existing links such as `/?report=data/launch.json#empty-kernel-relaunch` open the corresponding chart view.
+
+Archived snapshots stay fixed while browsing. Open `/?report=examples/report.json` to use the synthetic demo even with an archive installed. A missing catalog (HTTP 404) leaves the standalone viewer active. Invalid catalogs and missing archived reports produce an error.
+
 ## Website features
 
 - Phone plots stack vertically. Desktop plots wrap into rows.
@@ -53,6 +61,7 @@ With the server running on port 8000, run:
 npm install --no-save playwright
 npx playwright install chromium
 node tests/browser.cjs
+node tests/catalog.cjs
 ```
 
-The smoke check verifies mobile and desktop layout, known synthetic errors, global toggles, fullscreen plots, loading a new benchmark from JSON, and the missing-file state.
+The archive check uses in-memory fixtures and covers search, group selection, paired coverage, error formulas, downloads and navigation. The standalone check verifies mobile and desktop layout, known synthetic errors, global toggles, fullscreen plots, loading a new benchmark from JSON, and the missing-file state.

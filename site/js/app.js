@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const root = document.getElementById('report'), status = document.getElementById('load-status');
-  const source = new URLSearchParams(location.search).get('report') || 'examples/report.json';
+  const requested = new URLSearchParams(location.search).get('report');
+  const source = requested || 'examples/report.json';
+  let catalog;
   let previous = '', structure = '', view, lastReport;
   const hidden = new Map();
   const node = (tag, text, className) => {
@@ -13,6 +15,10 @@
   const formatBytes = x => {
     const n = 2**x, scale = n >= 2**30 ? 2**30 : n >= 2**20 ? 2**20 : 1024;
     return Number((n/scale).toPrecision(3)) + ' ' + (scale === 2**30 ? 'GiB' : scale === 2**20 ? 'MiB' : 'KiB');
+  };
+  const formatCount = x => {
+    const n = 2**x;
+    return n >= 1024 ? Number((n/1024).toPrecision(3)) + 'k' : Number(n.toPrecision(3));
   };
   function validate(r) {
     if (r.version !== 1 || !Array.isArray(r.models) || r.models.length < 2 ||
@@ -29,10 +35,22 @@
       }
     }
   }
+  function appendLinks(parent, links) {
+    if (!links?.length) return;
+    const list = node('div', null, 'report-links');
+    for (const {label, href} of links) {
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin || !label) continue;
+      const link = node('a', label);
+      link.href = url.href;
+      list.append(link);
+    }
+    if (list.childElementCount) parent.append(list);
+  }
   function shape(r) {
     // Only rendered metadata determines whether the layout needs rebuilding.
-    const {title,description,links,models,benchmarks,summaryDescription,ui}=r;
-    return JSON.stringify({title,description,links,models,benchmarks,summaryDescription,ui},
+    const {title,description,links,models,benchmarks,summaryDescription,ui,synthetic}=r;
+    return JSON.stringify({title,description,links,models,benchmarks,summaryDescription,ui,synthetic},
       (key,value) => key === 'points' ? null : value);
   }
   function rememberScroll() {
@@ -61,11 +79,50 @@
     const y = element ? scrollY + element.getBoundingClientRect().top - top : position.y;
     if (Math.abs(scrollY - y) >= 1) scrollTo({top:y,behavior:'instant'});
   }
-  function makeView(r) {
+  function stats(report, benchmark) {
+    const rows = benchmark.groups.flatMap(g => g.showErrors===false ? [] : g.panels.flatMap(p=>p.points))
+      .filter(row => Number.isFinite(row[1]) && row[1]!==0);
+    const percent = n => n==null ? '—' : n.toFixed(1)+'%';
+    return report.models.slice(1).map((model,i)=>{
+      let sum=0, max=0, paired=0;
+      for (const row of rows) {
+        if (!Number.isFinite(row[i+2])) continue;
+        const error = Math.abs(row[i+2]-row[1])/Math.abs(row[1])*100;
+        sum+=error;
+        max=Math.max(error,max);
+        paired++;
+      }
+      return {label:benchmark.modelLabels?.[model.id] || model.label,
+        mean:percent(paired ? sum/paired : null), max:percent(paired ? max : null),
+        paired,total:rows.length,color:model.color};
+    });
+  }
+  function groupPicker(groups,selected,change) {
+    const bar=node('div',null,'groups');
+    const prev=node('button','←'),next=node('button','→'),select=node('select');
+    prev.setAttribute('aria-label','Previous group');
+    next.setAttribute('aria-label','Next group');
+    select.setAttribute('aria-label','Chart group');
+    groups.forEach((g,i)=>select.add(new Option((i+1)+' / '+groups.length+' · '+g.title,i)));
+    select.add(new Option('All groups',-1));
+    select.value=selected;
+    select.onchange=()=>change(Number(select.value));
+    prev.disabled=selected<1;
+    next.disabled=selected<0||selected===groups.length-1;
+    prev.onclick=()=>change(selected-1);
+    next.onclick=()=>change(selected+1);
+    bar.append(prev,select,next);
+    return bar;
+  }
+  function makeView(r,current,group=0) {
     if (view) { view.observer.disconnect(); view.charts.forEach(c => c.plot.dispose?.()); }
     root.replaceChildren();
     const header = node('header'), nav = node('nav', null, 'benchmark-nav'), options = node('div', null, 'options');
-    header.append(node('h1',r.title),node('p',r.description));
+    if (current) catalog.detail(header,current,appendLinks);
+    else {
+      if (source==='examples/report.json'||r.synthetic) header.append(node('strong','Synthetic example · no hardware measurements','demo'));
+      header.append(node('h1',r.title),node('p',r.description));
+    }
     nav.setAttribute('aria-label',r.ui.navigation);
     const series = r.models.map(m => ({label:m.label,color:m.color,markers:true,width:1.8,hidden:hidden.get(m.id)||false}));
     const charts=[], sections=[], summaries=[];
@@ -82,28 +139,54 @@
       b.onclick=()=>{series[i].hidden=!series[i].hidden;hidden.set(m.id,series[i].hidden);b.setAttribute('aria-pressed',String(!series[i].hidden));update(lastReport,true)};
       options.append(b);
     }
-    header.append(nav);
+    if (!current) { appendLinks(header, r.links); header.append(nav); }
     options.setAttribute('role', 'group');
     options.setAttribute('aria-label', 'Curve visibility');
     root.append(options);
     updateBarHeight();
     observer.observe(options);
-    for (const b of r.benchmarks) {
-      const link=node('a',null,'benchmark-button');link.href='#'+b.id;
-      const errors=node('span',null,'benchmark-errors');link.append(node('strong',b.title),errors);nav.append(link);
-      summaries.push({id:b.id,el:errors});
+    for (const b of current ? [current.benchmark] : r.benchmarks) {
+      if (!current) {
+        const link=node('a',null,'benchmark-button');
+        link.href='#'+b.id;
+        const errors=node('span',null,'benchmark-errors');
+        link.append(node('strong',b.title),errors);
+        nav.append(link);
+        summaries.push({id:b.id,el:errors});
+      }
       const section=node('section',null,'report-section');section.id=b.id;
-      const heading=node('h2',b.title);section.append(heading,node('p',b.description));root.append(section);observer.observe(heading);
+      const heading=node('h2',b.title);
+      section.append(heading);
+      if (!current) section.append(node('p',b.description));
+      appendLinks(section,b.links);
+      root.append(section);
+      observer.observe(heading);
+      if (current && b.groups.length>1) {
+        section.append(groupPicker(b.groups,group,index=>{
+          const top = section.querySelector('.groups').getBoundingClientRect().top;
+          showArchive(index);
+          const picker=root.querySelector('.groups');
+          scrollBy(0,picker.getBoundingClientRect().top-top);
+          picker.querySelector('select').focus({preventScroll:true});
+        }));
+      }
       const panels=new Map();
       sections.push({element:section,panels});
+      const chartSeries = b.modelLabels ? series.map((s,i) => ({
+        ...s, label:b.modelLabels[r.models[i].id] || s.label,
+        get hidden() { return s.hidden; },
+      })) : series;
       for (const [index,g] of b.groups.entries()) {
+        if (current && group>=0 && index!==group) continue;
         const grid=node('div',null,'plot-grid');section.append(node('h3',g.title),grid);
         for (const p of g.panels) {
           const card=node('div',null,'panel'),canvas=node('canvas');
           canvas.setAttribute('aria-label',p.title);card.append(node('h4',p.title),canvas,node('small'));grid.append(card);
           panels.set(JSON.stringify([g.title,p.title]),card);
         }
-        const plot=StrideCharts.mount(grid,{series,xLabel:g.xLabel,yLabel:g.yLabel,xMin:g.xMin,xMax:g.xMax,formatX:g.xFormat==='bytesLog2'?formatBytes:undefined,darkAuto:false,ui:r.ui});
+        const plot=StrideCharts.mount(grid,{series:chartSeries,xLabel:g.xLabel,yLabel:g.yLabel,
+          xMin:g.xMin,xMax:g.xMax,xValues:g.xValues,zeroLine:g.zeroLine,showErrors:g.showErrors,errorMetric:g.errorMetric,
+          formatX:{bytesLog2:formatBytes,countLog2:formatCount}[g.xFormat],darkAuto:false,ui:r.ui});
         charts.push({id:b.id,index,plot});
       }
     }
@@ -113,6 +196,14 @@
     const nextSection=()=>sections.find(({element})=>element.getBoundingClientRect().top>options.getBoundingClientRect().bottom+2)?.element;
     const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
     top.onclick=()=>scrollTo({top:0,behavior:behavior()});
+    if (current) {
+      controls.classList.add('archive-controls');
+      const following=catalog.next(current);
+      next.textContent=following ? 'Next benchmark →' : 'Overview';
+      next.title=following?.benchmark.title || 'Overview';
+      next.onclick=()=>location.href=following?.target || './';
+      return {charts,series,summaries,sections,observer,navigation:()=>{top.disabled=scrollY<2;}};
+    }
     next.onclick=()=>{const n=nextSection();if(n)n.scrollIntoView({block:'start',behavior:behavior()})};
     return {charts,series,summaries,sections,observer,navigation:()=>{
       top.disabled=scrollY<2;
@@ -123,13 +214,12 @@
     const benches=new Map(r.benchmarks.map(b=>[b.id,b]));
     for (const c of view.charts) c.plot.set(benches.get(c.id).groups[c.index].panels.map(p=>p.points),reset);
     for (const {id,el} of view.summaries) {
-      const rows=benches.get(id).groups.flatMap(g=>g.panels.flatMap(p=>p.points));
-      el.replaceChildren(...r.models.slice(1).map((m,i)=>{
-        const errors=rows.filter(a=>Number.isFinite(a[1])&&a[1]!==0&&Number.isFinite(a[i+2])).map(a=>Math.abs(a[i+2]-a[1])/Math.abs(a[1])*100);
-        const mean=errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:null;
-        const max=errors.length?errors.reduce((max, value) => Math.max(max, value), 0):null;
-        const row=node('span',m.label+' · '+r.ui.mean+' '+(mean===null?'—':mean.toFixed(1)+'%')+' · '+r.ui.max+' '+(max===null?'—':max.toFixed(1)+'%'));
-        row.style.color=m.color;row.title=errors.length+' '+r.ui.pairedPoints;return row;
+      const benchmark=benches.get(id);
+      el.replaceChildren(...stats(r,benchmark).map(({label,mean,max,color,paired})=>{
+        const row=node('span',label+' · '+r.ui.mean+' '+mean+' · '+r.ui.max+' '+max);
+        row.style.color=color;
+        row.title=paired+' '+r.ui.pairedPoints;
+        return row;
       }));
     }
     view.navigation();
@@ -154,5 +244,33 @@
   }
   window.addEventListener('scroll',()=>view?.navigation(),{passive:true});
   window.addEventListener('resize',()=>{view?.charts.forEach(c=>c.plot.draw());view?.navigation()});
-  refresh();
+  function showArchive(group=0) {
+    const active=catalog.selected();
+    status.hidden=true;
+    if (active) {
+      lastReport=active.report;
+      document.title=active.benchmark.title+' · MemoryKit';
+      view=makeView(lastReport,active,group);
+      update(lastReport,true);
+    } else {
+      view?.observer.disconnect();
+      view?.charts.forEach(c=>c.plot.dispose());
+      view=null;
+      document.title='MemoryKit Report';
+      root.replaceChildren();
+      catalog.overview(root,stats);
+    }
+  }
+  async function start() {
+    try {
+      if (requested!=='examples/report.json') catalog=await MemoryKitCatalog.load(requested,validate);
+      if (!catalog) return refresh();
+      showArchive();
+      window.addEventListener('hashchange',()=>{showArchive();scrollTo(0,0);});
+    } catch (e) {
+      status.hidden=false;
+      status.textContent='Unable to load the archive. '+e.message;
+    }
+  }
+  start();
 })();

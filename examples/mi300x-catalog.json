@@ -1,0 +1,51 @@
+{
+  "title": "MI300X calibration",
+  "snapshot": "Dec 13, 2026",
+  "description": "MI300X measurements compared with historical MGPUSim builds. The labels main and #451 refer to this snapshot.",
+  "sections": [
+    {
+      "title": "Pre-CU",
+      "description": "Empty kernel timings cover the entire kernel. They include wave execution and cannot isolate the delay before the first wave.",
+      "source": "data/launch.json",
+      "ids": ["empty-kernel-relaunch", "empty-kernel-agent-each", "empty-kernel-agent-end", "empty-kernel-system-each", "empty-kernel-system-end", "empty-kernel-release-fence"],
+      "links": [
+        {"label":"Packet scopes", "href":"?report=data/empty-kernel-scoped.json"},
+        {"label":"Relaunch CSV", "href":"data/empty-kernel-relaunch.csv"},
+        {"label":"Release fence CSV", "href":"data/empty-kernel-release-fence.csv"}
+      ]
+    },
+    {
+      "title": "Instruction fetch",
+      "description": "Code footprint, instruction startup and pointer chains across instructions and pages.",
+      "source": "data/launch.json",
+      "ids": ["code-fetch-latency", "instruction-startup", "instruction-pointer-chase", "instruction-page-chase"]
+    },
+    {
+      "title": "CU",
+      "description": "Compute unit loops, workgroup dispatch and vector memory issue.",
+      "source": "data/cu.json",
+      "ids": ["loop", "grid", "vmem"]
+    },
+    {
+      "title": "Memory access",
+      "description": "Strides, access width and concurrency probe the vector memory path, including TA / TD and L1.",
+      "source": "data/report.json",
+      "ids": ["read", "store", "wide-read", "wide-write", "grouped", "concurrency"]
+    },
+    {
+      "title": "Memory hierarchy",
+      "description": "Working sets and access patterns probe L2, MALL, HBM and address translation. Several stages can affect each result.",
+      "source": "data/report.json",
+      "ids": ["memory-level-bandwidth", "pointer-chasing-vector", "sequential-memory-scan"]
+    },
+    {
+      "title": "Host transfer",
+      "description": "Host-to-device copies and the effect of overwriting GPU memory.",
+      "source": "data/report.json",
+      "ids": ["h2d-overwrite"]
+    }
+  ],
+  "supplements":[
+    {"source":"data/empty-kernel-scoped.json","title":"Pre-CU"}
+  ]
+}

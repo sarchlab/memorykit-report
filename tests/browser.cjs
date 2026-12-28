@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/strict');
+const base=process.env.REPORT_URL||'http://127.0.0.1:8000/';
 const fixture=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../site/examples/report.json')));
 (async()=>{
 const browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {})});
@@ -6,7 +7,7 @@ try{
 for(const width of [390,1440]){
 const p=await browser.newPage({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,reducedMotion:'reduce'}),errors=[];
 p.on('pageerror',e=>errors.push(e.message));
-await p.goto('http://127.0.0.1:8000/',{waitUntil:'networkidle'});
+await p.goto(base + '?report=examples/report.json',{waitUntil:'networkidle'});
 await p.waitForFunction(()=>document.querySelectorAll('canvas').length===496);
 assert.equal(await p.locator('.report-section').count(),12);
 assert.equal(await p.locator('.benchmark-button').count(),12);
@@ -50,7 +51,7 @@ await p.addInitScript(()=>{
   };
 });
 await p.route('**/scroll-fixture.json',route=>route.fulfill({json:r}));
-await p.goto('http://127.0.0.1:8000/?report=scroll-fixture.json#'+earlier.id);
+await p.goto(base + '?report=scroll-fixture.json#'+earlier.id);
 await panel.waitFor();
 const before=await panel.evaluate(card=>{
   window.originalCard=card;
@@ -74,11 +75,11 @@ await p.close();
 console.log(width,'report refresh preserves the visible chart after earlier charts are inserted');
 }
 const p=await browser.newPage();
-await p.goto('http://127.0.0.1:8000/?report=missing.json',{waitUntil:'networkidle'});
+await p.goto(base + '?report=missing.json',{waitUntil:'networkidle'});
 assert.equal(await p.locator('.report-section').count(),0);assert((await p.locator('#load-status').innerText()).includes('HTTP 404'));console.log('Missing report has no benchmark catalog');
 const r=structuredClone(fixture);r.title='A different report';r.benchmarks=[{id:'entirely-new',title:'Arbitrary benchmark name',description:'Defined only in JSON',groups:[{title:'Dynamic group',xLabel:'X',yLabel:'Y',xMin:0,xMax:3,panels:[{title:'Dynamic panel',points:[[0,0,50,10],[1,100,120,105],[2,200,240,210],[3,100,null,null]]}]}]}];
 await p.route('**/custom.json',route=>route.fulfill({json:r}));
-await p.goto('http://127.0.0.1:8000/?report=custom.json',{waitUntil:'networkidle'});
+await p.goto(base + '?report=custom.json',{waitUntil:'networkidle'});
 assert.equal(await p.title(),'A different report');assert.equal(await p.locator('.report-section').count(),1);assert.equal(await p.locator('h2').innerText(),'Arbitrary benchmark name');assert.equal(await p.locator('canvas').count(),1);
 const a=await p.locator('.benchmark-errors').innerText();assert(a.includes('20.0%')&&a.includes('5.0%'));console.log('Arbitrary benchmark loaded from JSON; nulls and zero references excluded');
 await p.close()
