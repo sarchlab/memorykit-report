@@ -39,11 +39,13 @@ def rows(blob):
     return csv.DictReader(io.StringIO(blob.decode('utf-8-sig')))
 
 
-def index(records):
+def index(records, revision=None):
     result = {}
     for r in records:
         key = tuple(int(r[k]) for k in ('waves', 'k', 'offset'))
         check(key in KEYS and key not in result, f'Unexpected or duplicate case {key}')
+        if revision is not None:
+            check(r.get('simulator_sha') == revision, f'Simulator revision mismatch {key}')
         result[key] = r
     check(set(result) == KEYS, 'Expected exactly 98 configurations')
     return result
@@ -190,7 +192,7 @@ def build(folder, output, revision=None):
     sim = None
     if revision is not None:
         check(re.fullmatch('[0-9a-f]{40}',revision), 'Expected full simulator commit')
-        sim=index(rows((folder/'formal/sim.csv').read_bytes()))
+        sim=index(rows((folder/'formal/sim.csv').read_bytes()), revision)
     target = output/f'{NAME}.json'
     if target.exists() and not revision:
         check(not json.loads(target.read_text())['provenance']['simulator_revision'],
