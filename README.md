@@ -87,3 +87,19 @@ The outputs are twelve `site/data/store-ack-*` files and an updated `site/data/c
 
 
 The hardware control at `/?report=data/store-ack-se-flip.json` compares SE 0 + 1 and SE 2 + 3 over all 64 batches at both offsets. It uses four processes, each reusing one allocation across ten launches. Each point averages the waits over sweeps 2–64, then launches on the same SE, and gives each SE equal weight. The adjacent `/?report=data/store-ack-se.json` view isolates the two boundary batches at 2 KiB. Both controls are excluded from scoring. The observed reversal supports an address-dependent effect. These traces alone cannot identify a physical L2 partition.
+
+## MI300X Strided Tile diagnostics
+
+The Memory access section includes a separate report for private tiles. Each layout pairs read and write charts for time, TA and TD busy cycles, TA data stalls and TD TC stalls. Open `/?report=data/strided-tile.json#strided-tile-4` for four waves with a 256 B row pitch or `/?report=data/strided-tile.json#strided-tile-16` for 16 waves with a 384 B row pitch. The diagnostic has its own model labels and contributes no error scores.
+
+To reproduce the overlay, start with an existing MemoryKit archive containing `site/data/report.json` and `site/data/catalog.json`. Copy the four public downloads into a separate folder named by `TILE_DIR`. The importer accepts only the reviewed versions of `tile.csv`, `hardware-counters.csv`, `tile-4.png` and `tile-16.png`. It adds those files and a generated report before registering the entries in the catalog. Preserve the existing archive and keep all measurements outside Git.
+
+```sh
+python3 scripts/import_strided_tile.py "$TILE_DIR" site/data
+python3 -B -m unittest discover tests
+node tests/catalog.cjs
+```
+
+The timing curves use slopes of wave-clock duration over 1, 8, 64 and 512 rounds with a fitted intercept. Hardware and simulation use matching instrumented images. The hardware reference is the median of five independent processes. Multiply ns by 1.68 for equivalent cycles. Counter runs use a separate uninstrumented gfx942 image from the same source. For each counter take the difference between the 512- and 64-round medians, divide by 448 and divide by the number of waves. Each hardware median uses three runs. Simulated counters use the corresponding two lengths. The TA data stall and TD TC stall comparisons are approximate because observation points can differ. Negative differences near zero are retained.
+
+The main read curve represents both main and #534. The TA experiments independently test a minimum of four active dword destinations per cache line within a SIMD16 slice for merging reads and the original read rule for merging writes. These probes are outside #534.

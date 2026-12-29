@@ -22,7 +22,13 @@ window.MemoryKitCatalog = (() => {
     const catalog = await res.json();
     const sections = catalog.sections.filter(s => s.ids.length);
     const supplement = catalog.supplements?.find(s => s.source === source);
-    const sources = new Set(sections.map(s => s.source));
+    // Diagnostics belong under the same hardware section but can use a
+    // different set of models. Never pool their points with scored series.
+    const groups = sections.flatMap(section => [
+      {section,source:section.source,ids:section.ids},
+      ...(section.diagnostics || []).map(({source,ids}) => ({section,source,ids,diagnostic:true})),
+    ]);
+    const sources = new Set(groups.map(g => g.source));
     if (source && !sources.has(source) && !supplement) return;
     if (supplement) sources.add(source);
     const reports = new Map();
@@ -35,11 +41,11 @@ window.MemoryKitCatalog = (() => {
       if (r.synthetic) throw Error('Synthetic report in archive');
       reports.set(path,r);
     }));
-    const items = sections.flatMap(s => s.ids.map(id => {
-      const report = reports.get(s.source);
+    const items = groups.flatMap(({section,diagnostic,source:path,ids}) => ids.map(id => {
+      const report = reports.get(path);
       const benchmark = report.benchmarks.find(b=>b.id===id);
-      if (!benchmark) throw Error('Missing benchmark ' + id + ' in ' + s.source);
-      return {section:s, report, benchmark, target:href(s.source,id)};
+      if (!benchmark) throw Error('Missing benchmark ' + id + ' in ' + path);
+      return {section, diagnostic, report, benchmark, target:href(path,id)};
     }));
     // The supplementary packet-scope data repeat four launch entries.
     // Keep their own definition and links without double counting the overview.
@@ -91,11 +97,13 @@ window.MemoryKitCatalog = (() => {
         for (const col of ['Model','Mean','Max','Paired']) cols.append(element('span',col));
         labels.append(element('span','Benchmark'),cols);
         card.append(labels);
-        const rows = items.filter(item=>item.section===s).map(({benchmark:b,report:r,target})=>{
+        const rows = items.filter(item=>item.section===s).map(({benchmark:b,report:r,target,diagnostic})=>{
           const row = link(null,target,'entry');
           row.append(element('strong',b.title));
           const results = element('span',null,'metrics');
-          for (const {label,mean,max,paired,total,color} of stats(r,b)) {
+          if (diagnostic) results.append(element('span','Diagnostic · no score'));
+          const scores = diagnostic ? [] : stats(r,b);
+          for (const {label,mean,max,paired,total,color} of scores) {
             const values = element('span',null,'values');
             const model = element('span',label,'model');
             model.style.setProperty('--series',color);
@@ -104,22 +112,26 @@ window.MemoryKitCatalog = (() => {
           }
           row.append(results);
           card.append(row);
-          return {row, keywords:[s.title,s.description,b.title,b.id,b.description].join(' ').toLowerCase()};
+          return {row, diagnostic, keywords:[s.title,s.description,b.title,b.id,b.description].join(' ').toLowerCase()};
         });
         body.append(card);
         return {card,rows};
       });
+      const diagnostics = items.filter(i=>i.diagnostic).length;
       function filter() {
         const words = search.value.toLowerCase().trim().split(/\s+/);
-        let matches = 0;
+        let matches = 0, studies = 0;
         for (const {card,rows} of cards) {
-          for (const {row,keywords} of rows) {
+          for (const {row,diagnostic,keywords} of rows) {
             row.hidden = !words.every(w=>keywords.includes(w));
-            if (!row.hidden) matches++;
+            if (!row.hidden && diagnostic) studies++;
+            if (!row.hidden && !diagnostic) matches++;
           }
           card.hidden = rows.every(({row})=>row.hidden);
         }
-        count.textContent = matches + ' of ' + items.length + ' benchmarks · Mean and maximum relative error · Paired points / eligible reference points';
+        const extra = diagnostics ? ' · ' + studies + ' of ' + diagnostics + ' unscored diagnostics' : '';
+        count.textContent = matches + ' of ' + (items.length-diagnostics) + ' benchmarks' + extra +
+          ' · Mean and maximum relative error · Paired points / eligible reference points';
       }
       search.oninput = filter;
       filter();
@@ -143,13 +155,15 @@ window.MemoryKitCatalog = (() => {
       label.append(select);
       bar.append(label);
       const details = element('details');
-      details.append(element('summary','Method, sources & downloads'),element('p',benchmark.description),
-        element('p',catalog.description),element('p',report.description));
+      details.append(element('summary','Method, sources & downloads'),element('p',benchmark.description));
+      if (!current.diagnostic) details.append(element('p',catalog.description),element('p',report.description));
       appendLinks(details,report.links);
       if (!supplement) appendLinks(details,section.links);
       if (report.provenance) details.append(element('pre',JSON.stringify(report.provenance,null,2)));
       bar.append(details);
-      parent.append(bar,element('p',section.description,'section-note'));
+      const note = current.diagnostic ? report.description : section.description;
+      parent.append(bar,element('p',note,'section-note'));
+      if (current.diagnostic) parent.classList.add('diagnostic');
     }
     return {selected,overview,detail,next:item=>choices[choices.indexOf(item)+1]};
   }

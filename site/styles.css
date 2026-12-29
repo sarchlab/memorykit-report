@@ -124,3 +124,8 @@ footer {font-size:13px}
   .result-count {font-size:12px}
   .scroll-controls button {font-size:13px}
 }
+
+/* Keep paired diagnostic panels side by side except on narrow screens. */
+@media(min-width:701px) {
+  #report:has(header.diagnostic) .plot-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

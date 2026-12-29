@@ -3,6 +3,7 @@ const {chromium} = require('playwright');
 const assert = require('assert/strict');
 const base = process.env.REPORT_URL || 'http://127.0.0.1:8000/';
 const source = 'data/test-report.json';
+const diagnostic = 'data/diagnostic.json';
 const extra = 'data/supplement.json';
 const fixture = require('../site/examples/report.json');
 const group = {
@@ -16,7 +17,7 @@ const manifest = {
   title:'Test archive', snapshot:'Test date', description:'Example only',
   sections:[
     {title:'Pre-CU', description:'Full kernel time', source,ids:['first']},
-    {title:'CU', description:'Execution', source,ids:['second']}
+    {title:'CU', description:'Execution', source,ids:['second'],diagnostics:[{source:diagnostic,ids:['study']}]}
   ],
   supplements:[{title:'Pre-CU',source:extra}]
 };
@@ -29,13 +30,21 @@ const manifest = {
       p.on('pageerror',e=>errors.push(e.message));
       await p.route('**/data/catalog.json',route=>route.fulfill({json:manifest}));
       await p.route('**/'+source,route=>route.fulfill({json:report}));
+      const study = {...make('study','Counter study'), groups:[{...group,showErrors:false}]};
+      await p.route('**/'+diagnostic,route=>route.fulfill({json:{
+        ...report,description:'Measured separately',benchmarks:[study],
+      }}));
       await p.route('**/'+extra,route=>route.fulfill({json:{...report,benchmarks:report.benchmarks.slice(0,1),
         links:[{label:'Download',href:'data/result.csv'},{label:'External',href:'https://example.org/'}]}}));
       await p.goto(base);
       await p.locator('.catalog').waitFor();
       assert.equal(await p.locator('canvas').count(),0);
       assert.equal(await p.locator('.collection').count(),2);
-      assert.equal(await p.locator('.entry[href]').count(),2);
+      assert.equal(await p.locator('.entry[href]').count(),3);
+      assert.match(await p.locator('.result-count').innerText(),/^2 of 2 benchmarks · 1 of 1 unscored diagnostics/);
+      const diagnostics = p.locator('.entry[href*="diagnostic"]');
+      assert.match(await diagnostics.innerText(),/Diagnostic · no score/);
+      assert.doesNotMatch(await diagnostics.innerText(),/%/);
       const entry = p.locator('.entry[href]').first();
       assert.match(await entry.innerText(),/50\.0%/);
       assert.match(await entry.innerText(),/2\/4/);
@@ -59,6 +68,16 @@ const manifest = {
       assert.equal(await p.locator('#first').count(),0);
       await p.goBack();
       await p.locator('#first').waitFor();
+      await p.goto(base);
+      await p.getByRole('searchbox').fill('counter study');
+      assert.match(await p.locator('.result-count').innerText(),/^0 of 2 benchmarks · 1 of 1 unscored diagnostics/);
+      await diagnostics.click();
+      await p.locator('#study').waitFor();
+      assert.equal(await p.locator('.section-note').innerText(),'Measured separately');
+      assert.equal(await p.locator('.panel small').innerText(),'');
+      assert.equal(await p.locator('.tabs [aria-current="page"]').innerText(),'CU');
+      await p.locator('.selector select').selectOption('?report='+source+'#second');
+      await p.locator('#second').waitFor();
       await p.goto(base+'?report='+extra);
       await p.locator('summary').click();
       assert.equal(await p.locator('.report-links a').count(),1);
