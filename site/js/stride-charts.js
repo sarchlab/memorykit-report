@@ -1,6 +1,27 @@
 (function () {
   'use strict';
-  const palette = ['#B17A12','#10806F','#808890','#A24D46','#5969AE'];
+  // Geometry and dash patterns are shared by the canvas and SVG keys.
+  const patterns = [
+    ['hardware', [], 'M-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0'],
+    ['main', [9,5], 'M-3,-3h6v6h-6Z'],
+    ['candidate', [8,4], 'M0,-4L4,0L0,4L-4,0Z'],
+    ['experiment', [4,8], 'M-3,-3L3,3M-3,3L3,-3'],
+  ].map(([name,dash,marker])=>({tone:'--'+name,dash,marker,path:new Path2D(marker)}));
+  function style(id,index) {
+    const slots = {hardware:0,mi300x:0,main:1,pr534:2,pr540:2,experiment:3,ab:2,ref:3};
+    return patterns[Object.hasOwn(slots,id) ? slots[id] : index%patterns.length];
+  }
+  function key(series) {
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 32 12');
+    svg.setAttribute('aria-hidden','true');
+    svg.classList.add('curve-key');
+    svg.style.color='var('+series.tone+')';
+    // Only local, fixed pattern definitions enter the markup.
+    svg.innerHTML='<path d="M0 6H32" stroke-width="2.2" stroke-dasharray="'+series.dash.join(' ')+'"/>'+
+      '<path transform="translate(16 6)" stroke-width="1.8" d="'+series.marker+'"/>';
+    return svg;
+  }
   const fmt = (n) => Number.isFinite(n) ? (Math.abs(n)<0.005?0:n).toLocaleString('en-US',{maximumFractionDigits:2}) : '—';
   function step(span, count) {
     const raw = span / count, power = 10 ** Math.floor(Math.log10(raw));
@@ -15,9 +36,9 @@
   const boundsText = (a,b) => fmt(a)+'–'+fmt(b);
   const styles=document.createElement('style');
   styles.textContent=`
-    .stride-chart .expand-chart{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:36px;height:32px;padding:0;background:white;color:#23574a;border:1px solid #c8d4cc;border-radius:6px;cursor:pointer}
+    .stride-chart .expand-chart{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:36px;height:32px;padding:0;background:var(--surface);color:var(--accent);border:1px solid var(--border);border-radius:6px;cursor:pointer}
     .stride-chart:has(.expand-chart)>:is(h3,h4,h5,figcaption){padding-right:40px;min-height:30px}
-    .expanded-stride{position:fixed;inset:0;box-sizing:border-box;margin:0;border:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;background:white;color:#18292a;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
+    .expanded-stride{position:fixed;inset:0;box-sizing:border-box;margin:0;border:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;background:var(--bg);color:var(--fg);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto}
     .expanded-stride[open]{display:flex;flex-direction:column;gap:6px}
     .expanded-stride header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:6px}
     .expanded-stride h2{margin:0;font-size:clamp(16px,2.1vw,24px);min-width:0;overflow-wrap:anywhere}
@@ -26,7 +47,7 @@
     .expanded-stride .canvas-host>div{flex:1;min-width:0;position:relative}
     .expanded-stride canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
     .expanded-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px}
-    .expanded-legend span::before{content:'';display:inline-block;width:1rem;height:3px;vertical-align:middle;margin-right:5px;background:var(--curve)}
+    .expanded-legend span{display:inline-flex;gap:6px;align-items:center}
     body:has(dialog.expanded-stride[open]){overflow:hidden}
   `;
   document.head.append(styles);
@@ -99,8 +120,9 @@
       const x=v=>l+pw*(v-d[0])/(d[1]-d[0]),y=v=>t+ph*(1-(v-d[2])/(d[3]-d[2]));
       const [, , y0, y1]=state.zoom||state.full;
       canvas.coordinates=(px,py)=>[d[0]+clamp((px-l)/pw,0,1)*(d[1]-d[0]),y1-clamp((py-t)/ph,0,1)*(y1-y0)];
-      const dark=matchMedia('(prefers-color-scheme:dark)').matches&&config.darkAuto;
-      ctx.font='11px system-ui';ctx.fillStyle=dark?'#cdd8d3':'#50605c';ctx.strokeStyle=dark?'#43564c':'#dee5e1';ctx.textAlign='right';
+      const css=getComputedStyle(canvas);
+      const color=token=>css.getPropertyValue(token).trim();
+      ctx.font='11px system-ui';ctx.fillStyle=color('--muted');ctx.strokeStyle=color('--grid');ctx.textAlign='right';
       for(const v of ticks(d[2],d[3],4)){
         ctx.beginPath();ctx.moveTo(l,y(v));ctx.lineTo(w-r,y(v));ctx.stroke();
         const scale=Math.abs(v)>=1e6?1e6:Math.abs(v)>=1e3?1e3:1;
@@ -109,7 +131,7 @@
         ctx.fillText(text,l-5,y(v)+3,l-22);
       }
       if(config.zeroLine&&d[2]<=0&&d[3]>=0){
-        ctx.save();ctx.strokeStyle=dark?'#a5b7ac':'#82918a';ctx.setLineDash([4,3]);
+        ctx.save();ctx.strokeStyle=color('--muted');ctx.setLineDash([4,3]);
         ctx.beginPath();ctx.moveTo(l,y(0));ctx.lineTo(w-r,y(0));ctx.stroke();ctx.restore();
       }
       ctx.textAlign='center';
@@ -131,21 +153,30 @@
       });
       ctx.fillText(common?config.xLabel+' ('+unit.trim()+')':config.xLabel,l+pw/2,h-4,pw);
       ctx.save();ctx.translate(10,t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(config.yLabel||'ns / round',0,0,ph+14);ctx.restore();
-      ctx.save();ctx.beginPath();ctx.rect(l,t,pw,ph);ctx.clip();
+      ctx.save();ctx.beginPath();ctx.rect(l-5,t-5,pw+10,ph+10);ctx.clip();
       const rows=state.data[idx];
       (config.paintOrder||config.series.map((_,i)=>i)).forEach(j=>{
-        const s=config.series[j]; if(s.hidden)return;ctx.strokeStyle=ctx.fillStyle=s.color||palette[j];ctx.lineWidth=s.width||1.55;ctx.setLineDash(s.dash||[]);ctx.beginPath();let start=true;
+        const s=config.series[j]; if(s.hidden)return;ctx.strokeStyle=ctx.fillStyle=color(s.tone);ctx.lineWidth=2.2;ctx.setLineDash(s.dash);ctx.beginPath();let start=true;
         for(const a of rows){const val=a[j+1];if(!Number.isFinite(val)){start=true;continue}
           if(start)ctx.moveTo(x(a[0]),y(val));else ctx.lineTo(x(a[0]),y(val));start=false;}
         ctx.stroke();ctx.setLineDash([]);
-        if(s.markers)for(const a of rows)if(Number.isFinite(a[j+1])&&a[0]>=d[0]&&a[0]<=d[1]){
-          ctx.beginPath();ctx.arc(x(a[0]),y(a[j+1]),1.65,0,2*Math.PI);ctx.fill();}
+        // Dense sweeps still draw every segment. Avoid covering them with marks.
+        const visible=rows.filter(a=>a[0]>=d[0] && a[0]<=d[1] && Number.isFinite(a[j+1]));
+        const sparse=visible.length<2 || pw/(visible.length-1)>=12;
+        ctx.lineWidth=1.8;
+        for (const a of visible) {
+          if (sparse) {
+            ctx.save();ctx.translate(x(a[0]),y(a[j+1]));ctx.stroke(s.path);ctx.restore();
+          } else {
+            ctx.beginPath();ctx.arc(x(a[0]),y(a[j+1]),1.25,0,2*Math.PI);ctx.fill();
+          }
+        }
       });
       if(state.selected?.idx===idx){
-        const a=state.selected.row;ctx.strokeStyle=dark?'#fff':'#213a33';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x(a[0]),t);ctx.lineTo(x(a[0]),h-b);ctx.stroke();ctx.setLineDash([]);
-        config.series.forEach((s,j)=>{if(!s.hidden&&Number.isFinite(a[j+1])){ctx.fillStyle=s.color||palette[j];ctx.beginPath();ctx.arc(x(a[0]),y(a[j+1]),3,0,Math.PI*2);ctx.fill();}});
+        const a=state.selected.row;ctx.strokeStyle=color('--fg');ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x(a[0]),t);ctx.lineTo(x(a[0]),h-b);ctx.stroke();ctx.setLineDash([]);
+        config.series.forEach((s,j)=>{if(!s.hidden&&Number.isFinite(a[j+1])){ctx.fillStyle=color(s.tone);ctx.beginPath();ctx.arc(x(a[0]),y(a[j+1]),3,0,Math.PI*2);ctx.fill();}});
       }
-      if(state.drag?.idx===idx){const a=state.drag;ctx.fillStyle='rgba(38,123,108,.18)';ctx.fillRect(a.x,a.y,a.xx-a.x,a.yy-a.y);}
+      if(state.drag?.idx===idx){const a=state.drag;ctx.fillStyle=color('--brush');ctx.fillRect(a.x,a.y,a.xx-a.x,a.yy-a.y);}
       ctx.restore();
       canvas.dataset.yDomain=[d[2],d[3]].join(',');canvas.dataset.xDomain=[d[0],d[1]].join(',');
     }
@@ -182,8 +213,7 @@
       config.series.forEach((series,i)=>{
         if(series.hidden || !state.data[idx].some(row=>Number.isFinite(row[i+1])))return;
         const label=document.createElement('span');
-        label.textContent=series.label;
-        label.style.setProperty('--curve',series.color||palette[i]);
+        label.append(key(series),series.label);
         legend.append(label);
       });
       document.body.append(dialog);
@@ -283,7 +313,7 @@
       } else state.ranges=data.map(rangeFor);
       draw();
       if(expanded)expanded.chart.set([data[expanded.idx]],reset,panelDomain(expanded.idx));
-    },draw,dispose() {
+    },draw,redrawTheme(){draw();expanded?.chart.draw();},dispose() {
       expanded?.dialog.close();
       for (const card of cards) {
         const canvas = card.querySelector('canvas');
@@ -293,5 +323,5 @@
     }};
 
   }
-  window.StrideCharts={mount};
+  window.StrideCharts={mount,style,key};
 })();
