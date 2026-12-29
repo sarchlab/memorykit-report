@@ -40,6 +40,7 @@ class TileTests(unittest.TestCase):
         for bench in report['benchmarks']:
             group, = bench['groups']
             self.assertFalse(group['showErrors'])
+            self.assertTrue(group['pairedY'])
             panels = group['panels']
             self.assertEqual(len(panels), 10)
             self.assertEqual(panels[0]['points'][0], [1, 3.36, 3.36, None, 3.36])
@@ -48,6 +49,39 @@ class TileTests(unittest.TestCase):
             self.assertEqual(panels[5]['points'][3], [4, 16, 16, 16, 16])
             self.assertEqual(panels[6]['points'][0][1], -0.01)
             self.assertEqual(panels[9]['points'][1], [2, None, None, None, None])
+
+    def test_stride_groups_keep_original_width_report_separate(self):
+        rows = [dict(row, row_pitch_B=pitch, ns_per_round=pitch, cycles_per_round_at_1680_MHz=pitch*1.68)
+                for row in self.rows for pitch in tile.PITCHES]
+        table = tile.read_table(encode(rows[::-1]), stride=True)
+        report = tile.report(table, {}, stride=True)
+        for waves, bench in zip((4, 16), report['benchmarks']):
+            self.assertEqual(bench['id'], f'tile-stride-{waves}')
+            self.assertEqual(len(bench['groups']), 4)
+            for width, group in zip((2, 4, 8, 16), bench['groups']):
+                self.assertTrue(group['title'].startswith(f'{width} dwords'))
+                self.assertFalse(group['showErrors'])
+                self.assertTrue(group['pairedY'])
+                self.assertEqual(group['xLabels'], [256, 384, 448, 512, 576, 1024])
+                self.assertEqual(group['xValues'], list(range(6)))
+                self.assertEqual(len(group['panels']), 10)
+                for panel in group['panels']:
+                    self.assertEqual(len(panel['points']), 6)
+                for i, pitch in enumerate(group['xLabels']):
+                    self.assertEqual(group['panels'][0]['points'][i][1], pitch*1.68)
+                    self.assertEqual(group['panels'][5]['points'][i][1], width)
+            self.assertEqual(len(bench['links']), 6)
+        archive = {'sections': [{'title': 'Memory access', 'ids': ['read']}]}
+        for name in (tile.NAME, tile.STRIDE, tile.STRIDE):
+            tile.extend(archive, name)
+        items = archive['sections'][0]['diagnostics']
+        self.assertEqual([e['source'] for e in items], ['data/strided-tile.json', 'data/tile-stride.json'])
+        with self.assertRaises(ValueError):
+            tile.read_table(encode(rows[:-1]), stride=True)
+        with self.assertRaises(ValueError):
+            tile.read_table(encode(rows[:-1] + [dict(rows[-1], row_pitch_B=288)]), stride=True)
+        with self.assertRaises(ValueError):
+            tile.read_table(encode(rows))
 
     def test_reject_bad_rows(self):
         for change in (dict(row_pitch_B=384), dict(series='main'), dict(dwords_per_row=3),

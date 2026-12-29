@@ -27,10 +27,17 @@
     for (const b of r.benchmarks) {
       if (!b.id || ids.has(b.id) || !Array.isArray(b.groups)) throw Error('Invalid benchmark');
       ids.add(b.id);
-      for (const g of b.groups) for (const p of g.panels) {
-        if (!Array.isArray(p.points) || p.points.some(a => a.length !== r.models.length+1 ||
-            a.some((x,i) => i===0 ? !Number.isFinite(x) : x!==null && !Number.isFinite(x)))) {
-          throw Error('Invalid plot points');
+      for (const g of b.groups) {
+        if (g.pairedY && g.panels.length % 2) throw Error('Paired charts require an even number of panels');
+        if (g.xLabels && (!Array.isArray(g.xLabels) || !Array.isArray(g.xValues) ||
+            g.xLabels.length !== g.xValues.length || g.xValues.some((v,i)=>v!==i))) {
+          throw Error('Category labels require consecutive X indices starting at zero');
+        }
+        for (const p of g.panels) {
+          if (!Array.isArray(p.points) || p.points.some(a => a.length !== r.models.length+1 ||
+              a.some((x,i) => i===0 ? !Number.isFinite(x) : x!==null && !Number.isFinite(x)))) {
+            throw Error('Invalid plot points');
+          }
         }
       }
     }
@@ -164,6 +171,11 @@
       if (current && b.groups.length>1) {
         section.append(groupPicker(b.groups,group,index=>{
           const top = section.querySelector('.groups').getBoundingClientRect().top;
+          if (b.groups[0].slug) {
+            const url = new URL(location.href);
+            url.searchParams.set('group', index < 0 ? 'all' : b.groups[index].slug);
+            history.replaceState(null,'',url);
+          }
           showArchive(index);
           const picker=root.querySelector('.groups');
           scrollBy(0,picker.getBoundingClientRect().top-top);
@@ -185,7 +197,8 @@
           panels.set(JSON.stringify([g.title,p.title]),card);
         }
         const plot=StrideCharts.mount(grid,{series:chartSeries,xLabel:g.xLabel,yLabel:g.yLabel,
-          xMin:g.xMin,xMax:g.xMax,xValues:g.xValues,zeroLine:g.zeroLine,showErrors:g.showErrors,errorMetric:g.errorMetric,
+          xMin:g.xMin,xMax:g.xMax,xValues:g.xValues,xLabels:g.xLabels,pairedY:g.pairedY,
+          zeroLine:g.zeroLine,showErrors:g.showErrors,errorMetric:g.errorMetric,
           formatX:{bytesLog2:formatBytes,countLog2:formatCount}[g.xFormat],darkAuto:false,ui:r.ui});
         charts.push({id:b.id,index,plot});
       }
@@ -244,10 +257,15 @@
   }
   window.addEventListener('scroll',()=>view?.navigation(),{passive:true});
   window.addEventListener('resize',()=>{view?.charts.forEach(c=>c.plot.draw());view?.navigation()});
-  function showArchive(group=0) {
+  function showArchive(group) {
     const active=catalog.selected();
     status.hidden=true;
     if (active) {
+      const groups=active.benchmark.groups;
+      if (group===undefined && groups[0]?.slug) {
+        const slug=new URLSearchParams(location.search).get('group');
+        group=slug==='all' ? -1 : Math.max(0, groups.findIndex(g=>g.slug===slug));
+      }
       lastReport=active.report;
       document.title=active.benchmark.title+' · MemoryKit';
       view=makeView(lastReport,active,group);

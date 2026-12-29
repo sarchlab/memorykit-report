@@ -70,6 +70,9 @@ The default synthetic example is served from `examples/report.json`. Use `?repor
 - Set `synthetic: true` on generated reports. The viewer identifies the bundled synthetic example by its path as well. Catalogs reject reports marked synthetic.
 - Set report-level or benchmark-level `links` to an array of objects with `label` and `href`. Only same-origin destinations appear. A benchmark's optional `modelLabels` maps model IDs to local display names.
 - A group may set `xFormat: "countLog2"` for log2 counts, `xValues` for explicit tick positions, or `zeroLine: true` for a dashed reference line.
+- Set `pairedY: true` on a group with an even number of panels to share a Y range between each consecutive pair. Only visible curves contribute to that range.
+- Equally spaced categories use `xValues` set to consecutive integers starting at zero and an equally long `xLabels` array containing the physical values. Points store the category index in their first column. Ticks, tooltips and zoom summaries use the labels.
+- A benchmark may give each group a unique `slug`. The URL query parameter `group` selects its slug or `all`. Unknown values open the first group.
 - Set `errorMetric: "symmetric-time"` on a group to compute panel errors as `abs(simulated - reference) / min(simulated, reference)` over positive pairs. Navigation and catalog summaries continue to use the reference denominator. Coverage divides the number of pairs by the number of finite, nonzero reference values. Setting `showErrors: false` excludes a group from these summaries and hides its panel statistics.
 - Charts in a row share the X window. Each panel scales Y independently. A zoom applies the same fraction of each panel's Y range.
 
@@ -78,3 +81,6 @@ The default synthetic example is served from `examples/report.json`. Use `?repor
 See [the MI300X metadata template](../examples/mi300x-catalog.json). The catalog contains a `title`, `description`, `snapshot` label and ordered `sections`. Each section supplies a title, description, optional links, a same-site `source` file in `data/`, and ordered benchmark `ids` from that file. Keep benchmark IDs unique across the main sections for unqualified fragment links. Empty sections are omitted.
 
 Optional `supplements` provide additional views of the same benchmarks. Each entry names a `source` and an existing section `title`. Supplementary entries are accessible by report URL and excluded from the main index. The source reports retain their own measurement and build metadata.
+
+
+A section can include `diagnostics`, an array of objects with their own `source` and `ids`. These entries appear in search and navigation under that section. The overview counts them separately and skips score calculation. Mark their groups with `showErrors: false` to hide per-panel percentages as well.

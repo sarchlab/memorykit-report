@@ -30,7 +30,18 @@ const manifest = {
       p.on('pageerror',e=>errors.push(e.message));
       await p.route('**/data/catalog.json',route=>route.fulfill({json:manifest}));
       await p.route('**/'+source,route=>route.fulfill({json:report}));
-      const study = {...make('study','Counter study'), groups:[{...group,showErrors:false}]};
+      const categories = {
+        ...group, xLabel:'Row stride (B)', xValues:[0,1,2,3,4,5], xLabels:[256,384,448,512,576,1024],
+        xMin:0, xMax:5, showErrors:false,
+        pairedY:true,
+        panels:[
+          {title:'Read',points:[0,1,2,3,4,5].map(i=>[i,i,2*i,null])},
+          {title:'Write',points:[0,1,2,3,4,5].map(i=>[i,-i,20*i,null])},
+        ],
+      };
+      const study = {...make('study','Counter study'), groups:[
+        {...categories,slug:'2-dwords'}, {...categories,slug:'4-dwords',title:'Second width'},
+      ]};
       await p.route('**/'+diagnostic,route=>route.fulfill({json:{
         ...report,description:'Measured separately',benchmarks:[study],
       }}));
@@ -74,7 +85,35 @@ const manifest = {
       await diagnostics.click();
       await p.locator('#study').waitFor();
       assert.equal(await p.locator('.section-note').innerText(),'Measured separately');
-      assert.equal(await p.locator('.panel small').innerText(),'');
+      assert.equal(await p.locator('.panel small').first().innerText(),'');
+      const checkPair = async () => {
+        const canvas=p.locator('.panel canvas');
+        await p.waitForSelector('.panel:nth-child(2) canvas[data-y-domain]');
+        const domain=await canvas.first().getAttribute('data-y-domain');
+        assert.equal(await canvas.last().getAttribute('data-y-domain'),domain);
+        return domain;
+      };
+      const full=await checkPair();
+      assert.ok(Number(full.split(',')[0])<0);
+      assert.ok(Number(full.split(',')[1])>=100);
+      const model=p.locator('.options button').nth(1);
+      await model.click();
+      assert.notEqual(await checkPair(),full);
+      await model.click();
+      const axis = p.locator('.stride-tools small');
+      assert.match(await axis.innerText(), /256, 384, 448, 512, 576, 1024/);
+      await p.getByRole('button',{name:'Zoom in on this row'}).click();
+      assert.match(await axis.innerText(), /384, 448, 512, 576/);
+      const zoom=await checkPair();
+      assert.notEqual(zoom,full);
+      await p.locator('.expand-chart').first().click();
+      assert.equal(await p.locator('dialog canvas').getAttribute('data-y-domain'),zoom);
+      assert.match(await p.locator('dialog .stride-tools small').innerText(),/384, 448, 512, 576/);
+      await p.getByRole('button',{name:'Close'}).click();
+      await p.getByRole('button',{name:'Next group'}).click();
+      assert.equal(new URL(p.url()).searchParams.get('group'),'4-dwords');
+      await p.reload();
+      assert.equal(await p.locator('h3').innerText(),'Second width');
       assert.equal(await p.locator('.tabs [aria-current="page"]').innerText(),'CU');
       await p.locator('.selector select').selectOption('?report='+source+'#second');
       await p.locator('#second').waitFor();

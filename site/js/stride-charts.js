@@ -51,7 +51,7 @@
   function mount(strip, config) {
     let expanded;
     const cards = Array.from(strip.children);
-    const formatX = config.formatX || fmt;
+    const formatX = config.xLabels ? i=>config.xLabels[i] : (config.formatX || fmt);
     const state = {full:null, zoom:null, data:[], selected:null, drag:null};
     const tools = document.createElement('div');
     tools.className='stride-tools'; tools.innerHTML='<button type="button" aria-label="Zoom in on this row" title="Zoom in on this row">+</button><button type="button" aria-label="Zoom out on this row" title="Zoom out on this row">−</button><button type="button" title="Reset zoom for this row">Reset</button><small></small>';
@@ -152,7 +152,10 @@
     function draw(){
       if(!state.full)return;
       const d=state.zoom||state.full;
-      tools.lastChild.textContent=config.xLabel+' '+formatX(d[0])+'–'+formatX(d[1])+' · '+(config.yLabel||'ns / round')+(cards.length===1?' '+boundsText(...panelDomain(0).slice(2)):'');
+      // Category indices have no physical meaning between plotted samples.
+      const visible=config.xLabels && config.xValues.filter(x=>x>=d[0] && x<=d[1]);
+      const range=visible ? visible.map(formatX).join(', ') : formatX(d[0])+'–'+formatX(d[1]);
+      tools.lastChild.textContent=config.xLabel+' '+range+' · '+(config.yLabel||'ns / round')+(cards.length===1?' '+boundsText(...panelDomain(0).slice(2)):'');
       cards.forEach(render);
     }
     function point(card,idx,px,py){
@@ -256,7 +259,7 @@
         }).join('\n');
       });
       state.full=[domain?.[0]??config.xMin,domain?.[1]??config.xMax,0,1];
-      state.ranges=data.map(rows=>{
+      const rangeFor=rows=>{
         if(domain)return domain.slice(2);
         let ymin=0,ymax=0;
         for(const row of rows)config.series.forEach((series,j)=>{
@@ -269,7 +272,15 @@
         if(ymin===ymax)return [0,1];
         const unit=step(ymax-ymin,4);
         return [Math.floor(ymin/unit)*unit,Math.ceil(ymax/unit)*unit];
-      });
+      };
+      if (config.pairedY && !domain) {
+        // A full-screen chart inherits its parent pair's current zoom domain.
+        state.ranges=[];
+        for (let i=0; i<data.length; i+=2) {
+          const range=rangeFor(data[i].concat(data[i+1]));
+          state.ranges.push(range,range);
+        }
+      } else state.ranges=data.map(rangeFor);
       draw();
       if(expanded)expanded.chart.set([data[expanded.idx]],reset,panelDomain(expanded.idx));
     },draw,dispose() {
