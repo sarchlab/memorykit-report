@@ -75,7 +75,8 @@ await p.close();
 console.log(width,'report refresh preserves the visible chart after earlier charts are inserted');
 }
 const p=await browser.newPage();
-await p.goto(base + '?report=missing.json',{waitUntil:'networkidle'});
+await p.goto(base + '?report=missing.json');
+await p.locator('#load-status').filter({hasText:'HTTP 404'}).waitFor();
 assert.equal(await p.locator('.report-section').count(),0);assert((await p.locator('#load-status').innerText()).includes('HTTP 404'));console.log('Missing report has no benchmark catalog');
 const r=structuredClone(fixture);r.title='A different report';r.benchmarks=[{id:'entirely-new',title:'Arbitrary benchmark name',description:'Defined only in JSON',groups:[{title:'Dynamic group',xLabel:'X',yLabel:'Y',xMin:0,xMax:3,panels:[{title:'Dynamic panel',points:[[0,0,50,10],[1,100,120,105],[2,200,240,210],[3,100,null,null]]}]}]}];
 await p.route('**/custom.json',route=>route.fulfill({json:r}));

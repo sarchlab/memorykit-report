@@ -27,10 +27,17 @@
     for (const b of r.benchmarks) {
       if (!b.id || ids.has(b.id) || !Array.isArray(b.groups)) throw Error('Invalid benchmark');
       ids.add(b.id);
-      for (const g of b.groups) for (const p of g.panels) {
-        if (!Array.isArray(p.points) || p.points.some(a => a.length !== r.models.length+1 ||
-            a.some((x,i) => i===0 ? !Number.isFinite(x) : x!==null && !Number.isFinite(x)))) {
-          throw Error('Invalid plot points');
+      for (const g of b.groups) {
+        if (g.pairedY && g.panels.length % 2) throw Error('Paired charts require an even number of panels');
+        if (g.xLabels && (!Array.isArray(g.xLabels) || !Array.isArray(g.xValues) ||
+            g.xLabels.length !== g.xValues.length || g.xValues.some((v,i)=>v!==i))) {
+          throw Error('Category labels require consecutive X indices starting at zero');
+        }
+        for (const p of g.panels) {
+          if (!Array.isArray(p.points) || p.points.some(a => a.length !== r.models.length+1 ||
+              a.some((x,i) => i===0 ? !Number.isFinite(x) : x!==null && !Number.isFinite(x)))) {
+            throw Error('Invalid plot points');
+          }
         }
       }
     }
@@ -94,7 +101,7 @@
       }
       return {label:benchmark.modelLabels?.[model.id] || model.label,
         mean:percent(paired ? sum/paired : null), max:percent(paired ? max : null),
-        paired,total:rows.length,color:model.color};
+        paired,total:rows.length,color:"var("+StrideCharts.style(model.id,i+1).tone+")"};
     });
   }
   function groupPicker(groups,selected,change) {
@@ -118,13 +125,13 @@
     if (view) { view.observer.disconnect(); view.charts.forEach(c => c.plot.dispose?.()); }
     root.replaceChildren();
     const header = node('header'), nav = node('nav', null, 'benchmark-nav'), options = node('div', null, 'options');
-    if (current) catalog.detail(header,current,appendLinks);
+    if (current) catalog.detail(header,current,appendLinks,group);
     else {
       if (source==='examples/report.json'||r.synthetic) header.append(node('strong','Synthetic example · no hardware measurements','demo'));
       header.append(node('h1',r.title),node('p',r.description));
     }
     nav.setAttribute('aria-label',r.ui.navigation);
-    const series = r.models.map(m => ({label:m.label,color:m.color,markers:true,width:1.8,hidden:hidden.get(m.id)||false}));
+    const series = r.models.map((m,i) => ({...StrideCharts.style(m.id,i),label:m.label,hidden:hidden.get(m.id)||false}));
     const charts=[], sections=[], summaries=[];
     const updateBarHeight = () => root.style.setProperty('--series-bar-height', options.offsetHeight+'px');
     const observer = new ResizeObserver(entries => {
@@ -135,7 +142,7 @@
     });
     root.append(header);
     for (const [i,m] of r.models.entries()) {
-      const b=node('button',m.label);b.type='button';b.style.borderBottom='3px solid '+m.color;b.setAttribute('aria-pressed',String(!series[i].hidden));
+      const b=node('button');b.type='button';b.append(StrideCharts.key(series[i]),m.label);b.setAttribute('aria-pressed',String(!series[i].hidden));
       b.onclick=()=>{series[i].hidden=!series[i].hidden;hidden.set(m.id,series[i].hidden);b.setAttribute('aria-pressed',String(!series[i].hidden));update(lastReport,true)};
       options.append(b);
     }
@@ -155,15 +162,21 @@
         summaries.push({id:b.id,el:errors});
       }
       const section=node('section',null,'report-section');section.id=b.id;
-      const heading=node('h2',b.title);
+      const heading=node('h2',current?.tile ? 'Strided Tile · '+current.tile.axis : b.title);
+      if (current?.tile) heading.hidden=true;
       section.append(heading);
       if (!current) section.append(node('p',b.description));
-      appendLinks(section,b.links);
+      if (!current?.tile) appendLinks(section,b.links);
       root.append(section);
       observer.observe(heading);
       if (current && b.groups.length>1) {
         section.append(groupPicker(b.groups,group,index=>{
           const top = section.querySelector('.groups').getBoundingClientRect().top;
+          if (b.groups[0].slug) {
+            const url = new URL(location.href);
+            url.searchParams.set('group', index < 0 ? 'all' : b.groups[index].slug);
+            history.replaceState(null,'',url);
+          }
           showArchive(index);
           const picker=root.querySelector('.groups');
           scrollBy(0,picker.getBoundingClientRect().top-top);
@@ -178,15 +191,18 @@
       })) : series;
       for (const [index,g] of b.groups.entries()) {
         if (current && group>=0 && index!==group) continue;
-        const grid=node('div',null,'plot-grid');section.append(node('h3',g.title),grid);
+        const tile=current?.tile;
+        const title=tile ? tile.waves+' waves · '+(tile.stride ? g.title.split(' · ')[0] : tile.fixed) : g.title;
+        const grid=node('div',null,'plot-grid');section.append(node('h3',title),grid);
         for (const p of g.panels) {
           const card=node('div',null,'panel'),canvas=node('canvas');
           canvas.setAttribute('aria-label',p.title);card.append(node('h4',p.title),canvas,node('small'));grid.append(card);
           panels.set(JSON.stringify([g.title,p.title]),card);
         }
         const plot=StrideCharts.mount(grid,{series:chartSeries,xLabel:g.xLabel,yLabel:g.yLabel,
-          xMin:g.xMin,xMax:g.xMax,xValues:g.xValues,zeroLine:g.zeroLine,showErrors:g.showErrors,errorMetric:g.errorMetric,
-          formatX:{bytesLog2:formatBytes,countLog2:formatCount}[g.xFormat],darkAuto:false,ui:r.ui});
+          xMin:g.xMin,xMax:g.xMax,xValues:g.xValues,xLabels:g.xLabels,pairedY:g.pairedY,
+          zeroLine:g.zeroLine,showErrors:g.showErrors,errorMetric:g.errorMetric,
+          formatX:{bytesLog2:formatBytes,countLog2:formatCount}[g.xFormat],ui:r.ui});
         charts.push({id:b.id,index,plot});
       }
     }
@@ -242,12 +258,19 @@
       status.hidden=false;status.textContent='Unable to load report. Provide a report JSON file with ?report=path/to/report.json. '+e.message;
     } finally {setTimeout(refresh,30000)}
   }
+  const redrawTheme=()=>view?.charts.forEach(c=>c.plot.redrawTheme());
+  window.addEventListener('themechange',redrawTheme);
   window.addEventListener('scroll',()=>view?.navigation(),{passive:true});
   window.addEventListener('resize',()=>{view?.charts.forEach(c=>c.plot.draw());view?.navigation()});
-  function showArchive(group=0) {
+  function showArchive(group) {
     const active=catalog.selected();
     status.hidden=true;
     if (active) {
+      const groups=active.benchmark.groups;
+      if (group===undefined && groups[0]?.slug) {
+        const slug=new URLSearchParams(location.search).get('group');
+        group=slug==='all' ? -1 : Math.max(0, groups.findIndex(g=>g.slug===slug));
+      }
       lastReport=active.report;
       document.title=active.benchmark.title+' · MemoryKit';
       view=makeView(lastReport,active,group);

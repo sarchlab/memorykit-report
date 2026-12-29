@@ -276,8 +276,9 @@ def extend(catalog):
     original = 'Dec 13, 2026'
     check(catalog['snapshot'] in (original, 'Dec 13 + 28, 2026'), 'Unexpected archive version')
     catalog['snapshot'] = 'Dec 13 + 28, 2026'
-    catalog['description'] = ('Historical MI300X results. Main and #451 refer to Dec 13. '
-                              'The Dec 28 L2 study is separate from v5.8.2.')
+    if 'baseline' not in catalog:
+        catalog['description'] = ('Historical MI300X measurements from Dec 13. '
+                                  'The Dec 28 L2 study uses separate measurements.')
     for key, item in (
         ('sections',dict(title='L2', source=f'data/{NAME}.json', ids=[NAME],
                          description='MI300X ATT · Shifting the address by 2 KiB flips which SE pair waits longer. '
