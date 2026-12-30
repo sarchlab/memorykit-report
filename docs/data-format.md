@@ -84,3 +84,17 @@ Optional `supplements` provide additional views of the same benchmarks. Each ent
 
 
 A section can include `diagnostics`, an array of objects with their own `source` and `ids`. These entries appear in search and navigation under that section. The overview counts them separately and skips score calculation. Mark their groups with `showErrors: false` to hide per-panel percentages as well.
+
+## Single-launch wave start summary
+
+The MI300X single-launch study uses its own version 1 file, `site/studies/single-wave.json`. It contains the measurement `date` in YYYY-MM-DD format, `device` set to `MI300X` and a non-empty `cases` list. Optional provenance consists of `imageSha256` and the full `commits` for `v583` and `pr542`. The study is linked from Pre-CU alongside `empty-kernel-relaunch`.
+
+A case is identified by HIP stream type (`default` or `explicit`), `wg` workgroups and `threads` per workgroup. Each of `n` fresh processes performs one instrumented launch. The explicit case creates one nonblocking stream. All times are in ns. For each process, subtract the earliest first wave-clock read from every first read. This excludes any common delay before the first read.
+
+- `p05`, `p10`, `p50` and `p90` hold percentiles of those relative starts at each fixed position. Use index `workgroup_id × ceil(threads / 64) + wave_in_workgroup`, with both IDs starting at zero.
+- `spread` holds the latest relative start per launch. `span` holds the latest end read minus the earliest first read per launch. Each array has `n` values. They are sorted independently to remove process order. Their percentiles use linear interpolation between adjacent ranks at `(n − 1) × p`. Read these statistics from the distributions directly. A percentile curve can combine samples from different launches.
+- `fastestSpan` is the minimum span. `fastestStart` and `fastestSpread` describe one complete launch with that span. Every position comes from the same process.
+- Each available `sim.v583` or `sim.pr542` supplies a `start` array with the same indexing and its own time zero, plus optional `span`. A missing model or span stays absent from the corresponding plots.
+- Each panel's MAE averages the absolute difference in ns between simulated and selected reference delays for all WGs in that window, including zeros. The launch-level distributions always use the complete kernel.
+
+To prepare an approved summary, run `python3 scripts/import_wave_start.py /path/to/reviewed-summary.json` and `python3 -B tests/test_wave_start.py`. The importer validates the listed fields and sorts the two distributions independently. It accepts only the reviewed summary format. Keep source captures and the archive outside Git.

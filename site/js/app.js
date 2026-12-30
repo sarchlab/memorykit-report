@@ -146,7 +146,16 @@
       b.onclick=()=>{series[i].hidden=!series[i].hidden;hidden.set(m.id,series[i].hidden);b.setAttribute('aria-pressed',String(!series[i].hidden));update(lastReport,true)};
       options.append(b);
     }
-    if (!current) { appendLinks(header, r.links); header.append(nav); }
+    if (!current) {
+      if (source==='examples/report.json') {
+        const study=MemoryKitCatalog.waveStart;
+        const link=node('a','MI300X study · '+study.benchmark.title,'study-link');
+        link.href=study.target;
+        header.prepend(link);
+      }
+      appendLinks(header, r.links);
+      header.append(nav);
+    }
     options.setAttribute('role', 'group');
     options.setAttribute('aria-label', 'Curve visibility');
     root.append(options);

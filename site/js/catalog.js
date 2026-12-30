@@ -38,6 +38,18 @@ window.MemoryKitCatalog = (() => {
     a.href = target;
     return a;
   }
+  function masthead(parent, stamp) {
+    const row = element('div',null,'masthead');
+    row.append(link('MemoryKit','./','brand'),element('span',stamp,'stamp'),themePicker());
+    parent.append(row);
+  }
+  const waveStart = {
+    target:'wave-start.html',diagnostic:true,
+    benchmark:{
+      title:'Empty kernel · Wave start delay',id:'single-wave-start',
+      description:'One stream, one launch, first-clock timing by workgroup and wave',
+    },
+  };
   // The two Tile sweeps share controls but retain distinct sources and IDs.
   const tilePattern = /^(tile-stride|strided-tile)-(4|16)$/;
   function tileInfo(id) {
@@ -86,6 +98,8 @@ window.MemoryKitCatalog = (() => {
     }));
     const items = sections.flatMap(s=>{
       const entries=all.filter(item=>item.section===s);
+      // This study is self-contained. Its processes never enter a release score.
+      if (s.ids.includes('empty-kernel-relaunch')) entries.push({...waveStart,section:s});
       if (!entries.some(item=>item.tile)) return entries;
       const rank=i=>['read','store'].includes(i.benchmark.id) ? 0 : i.tile ? (i.tile.stride?1:2) : 3;
       return entries.sort((a,b)=>rank(a)-rank(b));
@@ -98,12 +112,11 @@ window.MemoryKitCatalog = (() => {
     })) : items;
     function selected() {
       const id = decodeURIComponent(location.hash.slice(1));
-      return choices.find(item => item.benchmark.id===id && (!source || item.report===reports.get(source))) ||
+      return choices.find(item => item.report && item.benchmark.id===id && (!source || item.report===reports.get(source))) ||
         (source ? choices.find(item=>item.report===reports.get(source)) : null);
     }
     function header(parent, active) {
-      const masthead = element('div',null,'masthead');
-      masthead.append(link('MemoryKit','./','brand'),element('span',catalog.snapshot,'stamp'),themePicker());
+      masthead(parent,catalog.snapshot);
       const tabs = element('nav',null,'tabs');
       tabs.setAttribute('aria-label','Hardware sections');
       const overview = link('Overview','./');
@@ -114,7 +127,7 @@ window.MemoryKitCatalog = (() => {
         if (s === active) a.setAttribute('aria-current','page');
         tabs.append(a);
       }
-      parent.append(masthead,tabs);
+      parent.append(tabs);
       requestAnimationFrame(()=>{
         const current=tabs.querySelector('[aria-current]');
         if (current) tabs.scrollLeft=current.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-current.offsetWidth)/2;
@@ -290,5 +303,5 @@ window.MemoryKitCatalog = (() => {
     }
     return {selected,overview,detail,next:item=>choices[choices.indexOf(item)+1]};
   }
-  return {load};
+  return {load,masthead,waveStart};
 })();

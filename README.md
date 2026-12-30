@@ -20,6 +20,16 @@ The default file, `site/examples/report.json`, is **entirely synthetic**. It dem
 
 Regenerate it with `python3 scripts/generate_example.py`. Its layout input is `examples/layout.json`, which contains only titles, configuration and axis values.
 
+## MI300X single-launch wave starts
+
+Open [Wave start delay](http://localhost:8000/wave-start.html) directly or from **Pre-CU** in the MI300X archive. The page works in a fresh checkout. It is a separate measured study and does not contribute to archive scores.
+
+Each process launches one empty kernel. Choose either the HIP default stream or a single explicitly created nonblocking stream. The initial view shows the median start delay at each workgroup and wave position. Select P10, P5 or the fastest complete launch to compare other timing targets. For large grids, choose a workgroup window and use the slider or arrows to inspect part of the launch. **Copy link** preserves the selected geometry, window, reference and visible curves.
+
+The study covers 20 launch geometries on each stream. The 8-workgroup, 256-thread configuration has 500 independent processes per stream. Each remaining configuration has 100. The two stream views share a simulated trace per geometry and model revision. All delays begin at the earliest wave clock read, excluding any shared queue delay.
+
+Only the reviewed [single-wave summary](site/studies/single-wave.json) is included. Its permitted scope covers position-wise percentiles, independently sorted anonymous spread and span distributions, one minimum-span trajectory of relative start delays, simulation results and their identifying metadata. Keep raw traces, collection logs, per-process identifiers and the complete archive outside Git. The existing `site/data/` rule still applies. See [the summary format](docs/data-format.md#single-launch-wave-start-summary) for validation and import instructions.
+
 ## Load your own report
 
 Place your report at `site/data/report.json` and open:
@@ -62,9 +72,13 @@ npm install --no-save playwright
 npx playwright install chromium
 node tests/browser.cjs
 node tests/catalog.cjs
+node tests/wave-start.cjs
+python3 -B tests/test_wave_start.py
 ```
 
 The archive check uses in-memory fixtures and covers search, group selection, paired coverage, error formulas, downloads and navigation. The standalone check verifies mobile and desktop layout, known synthetic errors, global toggles, fullscreen plots, loading a new benchmark from JSON, and the missing-file state.
+
+The single-launch check includes a 4,096-workgroup grid, mobile window controls and saved view restoration. With Playwright WebKit installed, run `WEBKIT=1 node tests/wave-start.cjs` for additional phone-sized layout coverage.
 
 ## Add the Dec 28 MI300X store study locally
 

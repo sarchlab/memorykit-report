@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Empty kernel · Wave start delay · MemoryKit</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="wave-start.css">
+  <script defer src="js/stride-charts.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/wave-start.js"></script>
+</head>
+<body>
+<main id="wave-study">
+  <header id="masthead"></header>
+  <p id="load-status" role="status">Loading wave starts…</p>
+  <article hidden>
+    <div class="study-head">
+      <div>
+        <p class="eyebrow">MI300X &nbsp; / &nbsp; Pre-CU &nbsp; / &nbsp; Empty kernel</p>
+        <h1>Wave start delay</h1>
+      </div>
+      <button id="copy" type="button">Copy link</button>
+    </div>
+    <p id="copy-result" role="status"></p>
+    <p class="intro-note">One stream, one launch per process. The first clock read sets time zero, excluding queue delays shared by all waves.</p>
+    <div class="filters">
+      <label>HIP stream<select id="stream"></select></label>
+      <label>Workgroups<select id="wg"></select></label>
+      <label>Threads / WG<select id="threads"></select></label>
+      <label>Wave in WG<select id="wave"></select></label>
+      <label>Reference<select id="target"></select></label>
+    </div>
+    <p id="sample" aria-live="polite"></p>
+    <div id="series" class="options" role="group" aria-label="Chart series"></div>
+    <section>
+      <h2>Start by workgroup</h2>
+      <p class="explain" id="reference"></p>
+      <div id="window-controls" hidden>
+        <label>Window <select id="window"></select></label>
+        <div id="paging" hidden>
+          <button id="previous" aria-label="Previous workgroup window">←</button>
+          <input type="range" min="0" value="0" id="offset" aria-label="First workgroup ID">
+          <button id="next" aria-label="Next workgroup window">→</button>
+        </div>
+      </div>
+      <div id="panels"></div>
+    </section>
+    <section>
+      <h2>Across processes</h2>
+      <p class="explain">Vertical lines mark the hardware reference and each simulation. Tap a bin or use the arrow keys to see its launch count.</p>
+      <div id="distributions"></div>
+    </section>
+    <details>
+      <summary>How to read these measurements</summary>
+      <p>Each hardware run launches an instrumented empty kernel. The timestamps use the 100 MHz GPU wall clock with 10 ns ticks. The trace cannot measure time from host submission to the earliest clock read.</p>
+      <p>The default stream uses the HIP default. The explicit mode creates exactly one nonblocking HIP stream. Each hardware launch runs in a fresh process. For a given grid and workgroup size, both stream views use the same simulated trace from each MGPUSim revision.</p>
+      <p>Wave numbers are zero-based within each workgroup (WG). Start delay is a wave’s first clock read minus the earliest first read of that launch. Each percentile is calculated at a fixed workgroup and wave position. A percentile curve can combine values from many processes.</p>
+      <p>Fastest selects every wave from one measured launch with minimum kernel span. Start spread and kernel span then use that same launch. For percentiles, those two statistics come from their own distributions.</p>
+      <p>Mean absolute error (MAE) averages absolute differences in nanoseconds between simulated and selected hardware start delays across all workgroups in the selected window of one wave panel, including zero delays. Zoom leaves this statistic unchanged. The histograms always cover the entire launch. This diagnostic is excluded from the calibration overview scores.</p>
+      <p id="provenance"></p>
+      <a href="studies/single-wave.json" download>Download measurement summary (JSON)</a>
+    </details>
+  </article>
+</main>
+</body>
+</html>

@@ -155,6 +155,18 @@
       ctx.save();ctx.translate(10,t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText(config.yLabel||'ns / round',0,0,ph+14);ctx.restore();
       ctx.save();ctx.beginPath();ctx.rect(l-5,t-5,pw+10,ph+10);ctx.clip();
       const rows=state.data[idx];
+      // Optional lower and upper bounds follow the curve columns on a row.
+      if (config.band && rows.length) {
+        ctx.save();
+        ctx.fillStyle=ctx.strokeStyle=color(config.series[0].tone);
+        ctx.globalAlpha=.18;
+        ctx.beginPath();
+        for (const row of rows) ctx.lineTo(x(row[0]),y(row.at(-2)));
+        for (let i=rows.length-1;i>=0;i--) ctx.lineTo(x(rows[i][0]),y(rows[i].at(-1)));
+        if (rows.length===1) { ctx.lineWidth=8;ctx.stroke(); }
+        else ctx.fill();
+        ctx.restore();
+      }
       (config.paintOrder||config.series.map((_,i)=>i)).forEach(j=>{
         const s=config.series[j]; if(s.hidden)return;ctx.strokeStyle=ctx.fillStyle=color(s.tone);ctx.lineWidth=2.2;ctx.setLineDash(s.dash);ctx.beginPath();let start=true;
         for(const a of rows){const val=a[j+1];if(!Number.isFinite(val)){start=true;continue}
@@ -196,6 +208,7 @@
       if(!row)return;
       clearTip();state.selected={idx,row};
       const tip=card.querySelector('.stride-tip');tip.textContent=[config.xLabel+' '+formatX(row[0]),...config.series.flatMap((s,j)=>s.hidden||!Number.isFinite(row[j+1])?[]:[s.label+'  '+(config.formatValue?config.formatValue(row,j):fmt(row[j+1]))])].join('\n');
+      if (config.band) tip.textContent+='\n'+config.band+'  '+boundsText(row.at(-2),row.at(-1));
       tip.hidden=false;tip.style.left=clamp(px+8,3,card.clientWidth-tip.offsetWidth-3)+'px';
       tip.style.top=clamp(canvas.offsetTop+py-tip.offsetHeight-8,0,card.clientHeight-tip.offsetHeight-2)+'px';draw();
     }
@@ -216,6 +229,12 @@
         label.append(key(series),series.label);
         legend.append(label);
       });
+      if (config.band) {
+        const range=document.createElement('span');
+        range.textContent='Shading · '+config.band;
+        range.style.color='var('+config.series[0].tone+')';
+        legend.append(range);
+      }
       document.body.append(dialog);
       dialog.showModal();
       const host=dialog.querySelector('.canvas-host');
@@ -299,6 +318,7 @@
           ymax=Math.max(ymax,y);
         });
         if(config.bounds){ymin=Math.min(ymin,config.bounds[0]);ymax=Math.max(ymax,config.bounds[1]);}
+        if(config.band)for(const row of rows){ymin=Math.min(ymin,row.at(-2));ymax=Math.max(ymax,row.at(-1));}
         if(ymin===ymax)return [0,1];
         const unit=step(ymax-ymin,4);
         return [Math.floor(ymin/unit)*unit,Math.ceil(ymax/unit)*unit];
